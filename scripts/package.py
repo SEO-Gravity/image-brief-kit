@@ -20,7 +20,7 @@ def start_guide(system):
     else:
         unpack = 'В Проводнике выберите «Извлечь все». / Choose Extract All in File Explorer.'
         check = 'npm.cmd run verify'
-    return f"""Image Brief Kit by SEO-gravity.ru · {system}
+    return f"""Image Brief Kit 0.3.0 by SEO-gravity.ru · {system}
 
 {unpack}
 
@@ -30,7 +30,9 @@ def start_guide(system):
 3. Сохраните исходник отдельно от JSON. Вкладка не хранит данные после перезагрузки.
 
 AI.md — короткие задания для текстового чата и помощника по коду.
-docs/API.ru.md — подключение OpenAI и расчет затрат. API может быть платным.
+Для генерации распакуйте весь архив. Нужны Node.js 22.12+ и ключ OpenAI.
+Следуйте docs/API.ru.md. До четырех запросов за запуск серии. Возможны списания.
+Готовые PNG автоматически попадают в Pictures/Image Brief Kit по датам.
 Разработка — откройте терминал в этой папке. Node.js 22.12+, {check}
 
 ENGLISH
@@ -39,7 +41,9 @@ ENGLISH
 3. Keep the original file and JSON separately. Reloading clears the session.
 
 docs/AI.en.md — prompts for a chat or coding assistant.
-docs/API.en.md — optional OpenAI setup and costs. Charges may apply.
+For generation, extract the entire ZIP. You need Node.js 22.12+ and an OpenAI key.
+Follow docs/API.en.md. Up to four requests per batch. Charges may apply.
+Completed PNGs are saved under Pictures/Image Brief Kit by date.
 Development — in this folder with Node.js 22.12+, run {check}
 """
 

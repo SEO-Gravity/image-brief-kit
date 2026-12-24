@@ -6,8 +6,8 @@ export class ProviderError extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
 export function buildRequest(brief) {
-  const { model, quality } = validate(brief);
-  return { model, prompt: compose(brief), n: 1, size: '1024x1024', quality, output_format: 'png' };
+  const { model, quality, size } = validate(brief);
+  return { model, prompt: compose(brief), n: 1, size, quality, output_format: 'png' };
 }
 
 function rejection(status, code) {
@@ -34,7 +34,8 @@ export function estimatedMicros(usage) {
 }
 
 async function boundedJSON(response) {
-  const max = 34 * 1024 * 1024;
+  // A 3840 × 2160 RGBA PNG can exceed 42 MiB once base64 encoded.
+  const max = 50 * 1024 * 1024;
   if (!response.body || Number(response.headers.get('content-length')) > max) {
     await response.body?.cancel();
     return null;
@@ -52,20 +53,25 @@ async function boundedJSON(response) {
 // Only the operator can turn on this adapter. No retries, redirects or user URLs.
 export function openAI(key, request = fetch) {
   if (!key?.trim()) throw Error('Для запуска с API нужен OPENAI_API_KEY.');
-  return async brief => {
+  return async (brief, stop) => {
+    const timeout = AbortSignal.timeout(240000);
+    const signal = stop ? AbortSignal.any([stop, timeout]) : timeout;
+    signal.throwIfAborted();
     const body = buildRequest(brief);
     const response = await request(endpoint, {
-      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(240000),
+      method: 'POST', redirect: 'error', signal,
       headers: { Authorization: 'Bearer ' + key.trim(), 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
     });
     const data = await boundedJSON(response).catch(() => null);
+    signal.throwIfAborted();
     if (!response.ok) throw new ProviderError(response.status, rejection(response.status, data?.error?.code));
     const b64 = data?.data?.[0]?.b64_json;
     try {
-      if (typeof b64 !== 'string' || b64.length > 32*1024*1024 || b64.length % 4 ||
-          /[^a-zA-Z0-9+/=]/.test(b64)) throw Error();
+      if (typeof b64 !== 'string' || b64.length > 48*1024*1024 || b64.length % 4 ||
+          /[^a-zA-Z0-9+/=]/.test(b64) || /=/.test(b64.slice(0,-2))) throw Error();
       imageInfo(Buffer.from(b64.slice(0,32), 'base64'), 'image/png');
+      if (Buffer.from(b64.slice(-20), 'base64').subarray(-12).toString('hex') !== '0000000049454e44ae426082') throw Error();
     } catch {
       throw new ProviderError(502, 'Нет корректного PNG. Перед повтором проверьте Usage.');
     }

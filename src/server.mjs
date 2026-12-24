@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdir, open, unlink, lstat } from 'node:fs/promises';
+import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { validate, ownKeys } from '../web/core.mjs';
 import { ProviderError } from './providers/openai.mjs';
@@ -10,17 +11,40 @@ const assets = new Map([
 ]);
 const csp = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
-export function makeServer(generate = null, limit = 5) {
+// The destination is configured by the operator. Nothing in the browser's
+// request, including the prompt, is used as a path or a filename.
+async function saveOriginal(root, png) {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const date = [now.getFullYear(), pad(now.getMonth()+1), pad(now.getDate())].join('-');
+  const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map(pad).join('-');
+  const dir = join(root, date);
+  await mkdir(dir, {recursive:true, mode:0o700});
+  if (!(await lstat(dir)).isDirectory()) throw Error('Invalid output directory');
+  const file = join(dir, time + '-' + randomUUID() + '.png');
+  const handle = await open(file, 'wx', 0o600);
+  try {
+    try { await handle.writeFile(png, {encoding:'base64'}); }
+    finally { await handle.close(); }
+  } catch (error) {
+    await unlink(file).catch(()=>{});
+    throw error;
+  }
+  return file;
+}
+
+export function makeServer(generate = null, limit = 5, outputDir = null) {
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 1000) {
     throw Error('IMAGE_BRIEF_LIMIT должен быть целым числом от 1 до 1000.');
   }
   const session = randomUUID();
-  let active = false;
+  let active = 0;
   const seen = new Set();
   return createServer(async (req, res) => {
     const { method, url, headers } = req;
     const host = '127.0.0.1:' + req.socket.localPort;
     const send = (status, obj) => {
+      if (res.destroyed) return;
       res.writeHead(status, {'Content-Type':'application/json; charset=utf-8'});
       res.end(JSON.stringify(obj));
     };
@@ -63,18 +87,28 @@ export function makeServer(generate = null, limit = 5) {
       brief = validate(data.brief);
       id = data.id;
     } catch { return fail(400,'Проверьте задание и подтверждение.'); }
-    if (active || seen.has(id)) return fail(409,'Запрос уже отправлен или сервер занят.');
+    if (active >= 4 || seen.has(id)) return fail(409,'Запрос уже отправлен или сервер занят.');
     if (seen.size >= limit) return fail(429,'Лимит сеанса исчерпан. Проверьте Usage до перезапуска.');
+    if (res.destroyed || req.aborted) return;
+    // Reserve capacity synchronously across all tabs. An accepted request
+    // consumes its attempt even when stopped, since the API may bill it.
     seen.add(id);
-    active = true;
-    if (res.destroyed || req.aborted) {
-      active = false;
-      return;
-    }
-    try { send(200, await generate(brief)); }
-    catch (e) {
+    active++;
+    const controller = new AbortController();
+    res.once('close', () => {
+      if (!res.writableEnded) controller.abort();
+    });
+    try {
+      const result = await generate(brief, controller.signal);
+      if (controller.signal.aborted) return;
+      if (outputDir) {
+        // Never retry generation if the local disk is full or read-only.
+        const saved = await saveOriginal(outputDir, result.png).catch(()=>null);
+        send(200, {...result, saved});
+      } else send(200, result);
+    } catch (e) {
       if (e instanceof ProviderError) fail(e.status,e.message);
       else fail(502,'Нет ответа. Запрос мог выполниться. Перед повтором проверьте Usage.');
-    } finally { active = false; }
+    } finally { active--; }
   });
 }

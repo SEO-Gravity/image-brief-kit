@@ -1,14 +1,14 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {compose,validate,defaults,frames,crop,readProject,customSize,previewSize} from '../web/core.mjs';
+import {compose,validate,defaults,frames,crop,readProject,customSize,previewSize,generationSizes,validGenerationSize} from '../web/core.mjs';
 test('example is portable across saves',async()=>{
   const ex=JSON.parse(await readFile(new URL('../examples/night.json',import.meta.url)));
   const migrated = readProject(ex);
   assert.equal(migrated.version, 2);
   assert.deepEqual(migrated.custom, { w: 780, h: 440 });
   assert.deepEqual(migrated.positions, { ...ex.positions, custom: 50 });
-  assert.deepEqual(migrated.brief, ex.brief);
+  assert.deepEqual(migrated.brief, {...ex.brief, size: defaults.size});
   const updated = { ...migrated, custom: { w: 1200, h: 630 } };
   assert.deepEqual(readProject(JSON.parse(JSON.stringify(updated))), updated);
   assert.throws(() => readProject({ ...updated, version: 3 }));
@@ -63,5 +63,44 @@ test('preview size is capped independently of full PNG dimensions', () => {
     assert.deepEqual(previewSize({w,h}, Infinity), {w,h});
     const thumb = previewSize({w,h}, 128);
     assert.ok(thumb.w >= 1 && thumb.h >= 1 && Math.max(thumb.w,thumb.h) <= 128);
+  }
+});
+
+test('all 33 presets have exact aspect ratios and valid API dimensions', () => {
+  assert.equal(Object.keys(generationSizes).length, 10);
+  const sizes = new Set();
+  for (const [ratio, choices] of Object.entries(generationSizes)) {
+    const [a,b] = ratio.split(':').map(Number);
+    for (const size of choices) {
+      const [w,h] = size.split('x').map(Number);
+      assert.equal(w*b,h*a, size);
+      assert.ok(validGenerationSize(size),size);
+      assert.equal(validate({...defaults,size}).size,size);
+      sizes.add(size);
+    }
+  }
+  assert.equal(sizes.size,33);
+  for (const required of ['3840x2160','2160x3840','2880x2880']) assert.ok(sizes.has(required));
+});
+
+test('server and portable checks distinguish API dimensions from crop dimensions', () => {
+  for (const size of ['1024x640','1536x512','512x1536','3200x2560']) assert.ok(validGenerationSize(size));
+  for (const size of ['4096x4096','3840x2176','3856x1408','2880x2896','1600x512','512x1600',
+    '1024x624','1000x1000','01024x1024','1024X1024','1024x1024 ','1024x1024\n', null, [], {}, 1024]) {
+    assert.equal(validGenerationSize(size),false);
+    assert.throws(()=>validate({...defaults,size}));
+  }
+  assert.match(compose({...defaults,size:'3840x2160'}),/^Создай одно горизонтальное изображение/);
+  assert.match(compose({...defaults,size:'2160x3840', language:'en'}),/^Create one portrait image/);
+});
+
+test('v2 projects keep the API size and independent crop, old examples default to square',async()=>{
+  for (const name of ['cassette','escape','ramen']) {
+    const old = JSON.parse(await readFile(new URL('../examples/gallery/'+name+'.json',import.meta.url)));
+    const data = readProject(old);
+    assert.equal(data.brief.size,'1024x1024');
+    data.brief.size = '3840x2160';
+    assert.deepEqual(readProject(JSON.parse(JSON.stringify(data))),data);
+    assert.throws(()=>readProject({...data,brief:{...data.brief,size:'4096x4096'}}));
   }
 });

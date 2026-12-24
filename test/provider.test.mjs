@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {defaults,compose} from '../web/core.mjs';
+import {defaults,compose,generationSizes,models,levels} from '../web/core.mjs';
 import {openAI,buildRequest,estimatedMicros} from '../src/providers/openai.mjs';
 const png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
 test('missing key fails before any request',()=>assert.throws(()=>openAI('')));
@@ -50,9 +50,33 @@ test('reject unbounded responses, malformed types and invalid PNG dimensions', a
   header.writeUInt32BE(99999,16);
   for (const response of [
     Response.json({data:[{b64_json:header.toString('base64')}]}),
-    Response.json({data:[{b64_json:png}]},{headers:{'content-length':40*1024*1024}}),
+    Response.json({data:[{b64_json:png}]},{headers:{'content-length':51*1024*1024}}),
     new Response('not json')
   ]) {
     await assert.rejects(openAI('mock',async () => response)(defaults), /PNG/);
   }
+});
+
+test('every preset reaches each model at each quality as one native PNG request',()=>{
+  for (const model of models) for (const quality of levels) {
+    for (const size of [...Object.values(generationSizes).flat(),'1280x720']) {
+      const brief={...defaults,model,quality,size};
+      assert.deepEqual(buildRequest(brief),{model,quality,size,n:1,output_format:'png',prompt:compose(brief)});
+    }
+  }
+  assert.throws(()=>buildRequest({...defaults,size:'4096x4096'}));
+});
+
+test('the external fetch observes the same abort, including before dispatch',async()=>{
+  let calls = 0;
+  const controller = new AbortController();
+  const provider = openAI('mock',async(url,{signal})=>{
+    calls++;
+    return new Promise((resolve,reject)=>signal.addEventListener('abort',()=>reject(signal.reason),{once:true}));
+  });
+  const attempt = provider(defaults,controller.signal);
+  controller.abort();
+  await assert.rejects(attempt,{name:'AbortError'});
+  await assert.rejects(provider(defaults,controller.signal),{name:'AbortError'});
+  assert.equal(calls,1);
 });

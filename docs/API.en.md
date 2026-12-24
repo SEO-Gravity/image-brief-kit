@@ -8,7 +8,7 @@ The editor works offline for free. Chat tools have [separate limits](https://lea
 
 At standard GPT-Image-2.6 [Flare](https://developers.openai.com/api/docs/models/gpt-image-2.6-flare) / [Sunburst](https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst) rates, one million input text tokens cost $5 and one million output image tokens cost $30.
 
-**Example.** Assume 200 prompt tokens and the 824 image tokens shown in the [OpenAI](https://developers.openai.com/api/docs/guides/image-generation#calculating-costs) calculator example. One request costs `(200 × 5 + 824 × 30) / 1,000,000 = $0.02572`.
+**Example.** Assume 200 prompt tokens and 824 image tokens for this illustrative [calculation](https://developers.openai.com/api/docs/guides/image-generation#calculating-costs). One request costs `(200 × 5 + 824 × 30) / 1,000,000 = $0.02572`.
 
 | Available | Attempts at $0.02572 | Finished images at 3 attempts each |
 | ---: | ---: | ---: |
@@ -31,7 +31,7 @@ Under the [OpenAI terms](https://help.openai.com/en/articles/20001626-api-credit
 
 Credits cover the Images API. They do not increase ChatGPT or Codex limits or cover running Codex itself with an API key.
 
-## Send one request
+## Generate images
 
 Open a terminal in the extracted folder containing `package.json`. Install [Node.js](https://nodejs.org/) 22.12+ for server mode. Run `npm start` (or `npm.cmd start` in PowerShell) to try the demo at the printed address. Stop with Ctrl+C.
 
@@ -67,8 +67,18 @@ try {
 }
 ```
 
-1. Open the new address. Click **EN**, select Flare and low, then **Review request**. Only the prompt and parameters will be sent.
-2. **Send one request** generates a single 1024 × 1024 PNG. Save the original. Check [Usage](https://platform.openai.com/usage) and [Credit grants](https://platform.openai.com/settings/organization/billing/credit-grants). Stop with Ctrl+C.
-3. Check costs before retrying after a timeout. For 401/403, check key permissions. For 429, check balance and rate limits.
+1. Open the new address. Click **EN**, select one variant, Flare, Low and 1024 × 1024. Choose **Review request**. Verify the prompt, model, size and number of variants. Imported photos stay in your browser.
+2. Confirm submission. The server saves each original PNG under `Pictures/Image Brief Kit/YYYY-MM-DD` in your home directory. Set `IMAGE_BRIEF_OUTPUT` before launch to choose a different folder. If a write fails, download the original manually. Save the project JSON separately to resume cropping later.
+3. Check [Usage](https://platform.openai.com/usage) and [Credit grants](https://platform.openai.com/settings/organization/billing/credit-grants). Stop the server with Ctrl+C. For 401/403 check key permissions. For 429 check balance and rate limits.
 
-The default limit is five attempts per server run. Set `IMAGE_BRIEF_LIMIT` to an integer from 1 to 1000 to change it. Failed submissions count. This limits requests, not dollars. [Security](../SECURITY.md).
+## Batches and cancellation
+
+For four variations, change the value of `IMAGE_BRIEF_LIMIT` from 1 to 4 in the command above, restart the server and select 4 variants. Four independent calls at the illustrative price of $0.02572 cost $0.10288 in total. Provider rate limits apply.
+
+Stop one request or all unfinished requests. Completed files remain on disk. The server aborts the connection but the provider may bill submitted requests. The app never retries automatically. The default limit is 5 attempts per run, configurable from 1 to 1000. Failed and stopped submissions count.
+
+## Source dimensions
+
+Choose from 33 sizes across 10 ratios or enter custom dimensions. Both edges must be multiples of 16 up to 3840 px. Aspect ratio ranges from 1:3 to 3:1, with 655,360 to 8,294,400 total pixels. For 4K, pick 16:9 at 3840 × 2160 or 9:16 at 2160 × 3840. The largest square is 2880 × 2880. Export cropping is independent of generation.
+
+[OpenAI size limits](https://developers.openai.com/api/docs/guides/image-generation) · [Security](../SECURITY.md)

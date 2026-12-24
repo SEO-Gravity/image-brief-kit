@@ -30,7 +30,31 @@
     <div class="heading"><h2>Images API</h2><button class="text" id="credits" data-en="Credits and limits">Лимиты и бонусы</button></div>
     <div class="pair"><div><label for="model" data-en="Model">Модель</label><select id="model"></select></div>
     <div><label for="quality" data-en="Quality">Качество</label><select id="quality"></select></div></div>
-    <button id="generate" disabled>API отключен</button>
+    <div class="pair">
+      <div><label for="ratio" data-en="Aspect ratio">Пропорции</label><select id="ratio"></select></div>
+      <div><label for="count" data-en="Variations">Варианты</label>
+        <select id="count" disabled><option>1</option><option>2</option><option>3</option><option>4</option></select>
+      </div>
+    </div>
+    <div id="sizePicker">
+      <label for="size" data-en="Generation size">Разрешение генерации</label><select id="size"></select>
+    </div>
+    <div id="customGeneration" hidden>
+      <div class="pair">
+        <div><label for="genW" data-en="Width (px)">Ширина (px)</label><input id="genW" type="number" step="16" min="16" max="3840" value="1024"></div>
+        <div><label for="genH" data-en="Height (px)">Высота (px)</label><input id="genH" type="number" step="16" min="16" max="3840" value="1024"></div>
+      </div>
+      <p class="hint" data-en="Enter multiples of 16 up to 3840. Aspect ratio 1:3 to 3:1, 655,360–8,294,400 pixels.">Размеры до 3840 с шагом 16. Пропорции от 1:3 до 3:1, всего 655 360–8 294 400 пикселей.</p>
+      <p id="genError" role="alert"></p>
+    </div>
+    <button id="generate" class="primary" disabled>API отключен</button>
+    <button id="stopAll" hidden data-en="Stop all">Остановить все</button>
+    <div id="progress" hidden>
+      <progress id="done"></progress>
+      <p id="summary" role="status"></p>
+      <div id="jobs"></div>
+      <p class="hint" id="chargeWarning" data-en="Requests already sent may be billed even if stopped. See Usage before trying again.">Уже отправленные запросы могут оплачиваться даже после остановки. Перед повтором проверьте Usage.</p>
+    </div>
     <p class="hint" id="remaining" hidden></p>
     <p class="hint" id="apiHelp">В деморежиме запросы не отправляются. Можно подготовить текст и работать со своими файлами.</p>
   </section>
@@ -64,7 +88,7 @@
   <div id="history"></div>
   <button class="text" id="restore" hidden data-en="Restore prompt for this image">Вернуть задание этого исходника</button>
   <p class="hint" id="full" hidden data-en="Session full. Save your files and reload the page.">Сеанс заполнен. Скачайте нужные файлы и обновите страницу.</p>
-  <p class="hint" data-en="Reloading clears images. JSON stores the prompt and crop settings only.">Исходники хранятся в этой вкладке до перезагрузки. В JSON сохраняются задание и настройки кадра.</p>
+  <p class="hint" data-en="Reloading clears this gallery. A project JSON contains only the brief and crop settings.">При перезагрузке галерея очищается. В JSON сохраняются только задание и настройки кадра.</p>
 </section>
 </main>
 <input type="file" id="imageFile" accept="image/png,image/webp,image/jpeg" hidden>
@@ -75,6 +99,7 @@
   <ol>
     <li data-en="Open an image. Pick a format, adjust the crop and save the PNG.">Откройте картинку. Выберите формат, подвиньте кадр и скачайте PNG.</li>
     <li data-en="For a new illustration, copy your brief into an image generator. A text-only assistant can suggest a subject and lighting.">Нужна новая иллюстрация? Заполните задание и скопируйте его в генератор. Текстовому помощнику можно поручить только описание сюжета и света.</li>
+    <li data-en="In API mode you can generate up to four images at once. The server saves originals by date in the folder shown in your terminal.">В режиме API можно создать до четырёх вариантов одновременно. Сервер сохраняет исходники по датам в папке, указанной в терминале.</li>
     <li data-en="Keep the image and JSON separately. Open the image first, then its JSON.">Сохраните картинку и JSON отдельно. Чтобы продолжить, откройте картинку, затем ее JSON.</li>
   </ol>
   <h3 data-en="Limits and costs">Лимиты и расходы</h3>
@@ -83,11 +108,12 @@
   <p><a href="https://chatgpt.com/settings/billing" target="_blank" rel="noopener noreferrer">Billing</a> · <a href="https://platform.openai.com/settings/organization/billing/credit-grants" target="_blank" rel="noopener noreferrer">Credit grants</a> · <a href="https://developers.openai.com/api/docs/guides/chatgpt-api-credits" target="_blank" rel="noopener noreferrer">OpenAI</a></p>
   <p data-en="Direct generation needs the local server. The ZIP includes setup and cost examples.">Для прямой генерации нужен локальный сервер. Пошаговая инструкция и примеры расчета есть в архиве.</p>
 </dialog>
-<dialog id="review"><h2 data-en="Generate one image?">Создать один исходник?</h2>
+<dialog id="review" aria-labelledby="reviewTitle"><h2 id="reviewTitle" data-en="Review generation">Проверьте параметры</h2>
   <p id="requestInfo"></p><pre id="reviewText"></pre>
   <p data-en="Only the text and settings go to OpenAI. Local photos stay in your browser.">В OpenAI уйдут текст и параметры. Локальные картинки останутся в браузере.</p>
-  <p data-en="Charges may apply. The app cannot see your balance. Purchased credits may be used.">Возможна оплата. Приложение не видит остаток бонусов. Если их мало, могут списаться купленные кредиты.</p>
-  <div class="heading"><button id="cancel" data-en="Cancel">Отмена</button><button id="send" class="primary" data-en="Send one request">Отправить один запрос</button></div>
+  <p data-en="Each variation uses one API request. Each request may incur charges, including requests you stop after sending.">Каждый вариант расходует одну попытку. За каждый отправленный запрос возможна оплата, даже если его остановить.</p>
+  <p id="reviewCount"></p>
+  <div class="heading"><button id="cancel" data-en="Cancel">Отмена</button><button id="send" class="primary"></button></div>
 </dialog>
 <noscript>Включите JavaScript в браузере. / Please enable JavaScript in your browser.</noscript>
 </body></html>
