@@ -564,3 +564,53 @@ nav {
   header { flex-wrap: wrap; }
   .tools { flex-wrap: wrap; }
 }
+
+.api .pair input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid #becdc6;
+  border-radius: 8px;
+}
+
+#sizePicker label { margin-top: 7px; }
+#stopAll {
+  width: 100%;
+  margin-top: 15px;
+  padding: 12px;
+  color: #983311;
+  border-color: #e6b797;
+  background: #fff5ec;
+}
+
+#stopAll:hover, #jobs button:hover { background: #fde2cb; }
+#progress {
+  padding: 13px;
+  margin-top: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+#done { display: block; width: 100%; height: 7px; accent-color: var(--leaf); }
+#summary, #reviewCount { font-weight: 650; font-variant-numeric: tabular-nums; }
+#summary { font-size: 13px; margin: 8px 0; }
+#jobs>div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+#jobs span { min-width: 0; }
+#jobs small { white-space: normal; font-size: 12px; }
+#jobs button { font-size: 12px; padding: 5px 8px; color: #983311; }
+#jobs [data-state="ready"] { color: var(--leaf); }
+#jobs [data-state="error"], #jobs .unsaved, #chargeWarning, #genError { color: #983311; }
+#chargeWarning { margin-bottom: 0; }
+#genError { font-size: 13px; }
+#requestInfo { font-size: 14px; overflow-wrap: anywhere; }
+#review .heading { flex-wrap: wrap; }

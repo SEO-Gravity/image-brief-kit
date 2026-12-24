@@ -1,6 +1,6 @@
 import { tr, localize, translatedError } from './locale.mjs';
 import { imageInfo, checkPixels } from './image-info.mjs';
-import { englishStyles, englishSample, frames, styles, models, levels, defaults, compose, crop, readProject, validate, customSize, previewSize } from './core.mjs';
+import { englishStyles, englishSample, frames, styles, models, levels, defaults, compose, crop, readProject, validate, customSize, previewSize, generationSizes, validGenerationSize } from './core.mjs';
 import { sample } from './sample.mjs';
 
 const $ = id => document.getElementById(id);
@@ -11,6 +11,8 @@ const portable = location.protocol === 'file:' || document.documentElement.hasAt
 let offlineError = false;
 const thumbs = [];
 let timer, current, frame = frames[0], session, pending, busy = false;
+let jobs = [];
+let serial = 0;
 
 function notify(message) {
   clearTimeout(timer);
@@ -25,29 +27,80 @@ function download(blob,name) {
   link.click();
   setTimeout(()=> URL.revokeObjectURL(link.href),30000);
 }
+function prettySize(value) {
+  return value.replace('x', ' × ');
+}
+function selectedSize() {
+  if ($('ratio').value !== 'custom') return $('size').value;
+  return $('genW').valueAsNumber + 'x' + $('genH').valueAsNumber;
+}
+function setSizes(ratio, chosen, index = 0) {
+  const custom = ratio === 'custom';
+  $('ratio').value = ratio;
+  $('sizePicker').hidden = custom;
+  $('customGeneration').hidden = !custom;
+  if (custom) {
+    if (chosen) [$('genW').value, $('genH').value] = chosen.split('x');
+  } else {
+    const choices = generationSizes[ratio];
+    $('size').replaceChildren(...choices.map(value => {
+      const label = prettySize(value) + (value === '3840x2160' || value === '2160x3840' ? ' px · 4K' : ' px');
+      return new Option(label, value);
+    }));
+    $('size').value = chosen || choices[Math.min(index, choices.length-1)];
+  }
+}
 function read() {
   const values = Object.fromEntries(Object.keys(defaults).map(k => [k, $(k).value]));
-  return { ...values, language: document.documentElement.lang };
+  return { ...values, size: selectedSize(), language: document.documentElement.lang };
 }
 function fill(brief) {
   if (current && (brief.language ?? 'ru') !== document.documentElement.lang) {
     switchLanguage(brief.language ?? 'ru');
   }
-  for(const k of Object.keys(defaults)) $(k).value = brief[k];
+  for(const k of Object.keys(defaults)) if (k !== 'size') $(k).value = brief[k];
+  const size = brief.size ?? defaults.size;
+  const ratio = Object.keys(generationSizes).find(key=>generationSizes[key].includes(size));
+  setSizes(ratio ?? 'custom', size);
   update();
 }
 function update() {
-  let ok = true;
+  const validSize = validGenerationSize(selectedSize());
+  $('genError').textContent = validSize ? '' :
+    tr('Проверьте размер и соотношение сторон.', 'Check the size and aspect ratio.');
+  let ok = validSize;
   try { $('prompt').textContent = compose(read()); }
-  catch(e) { ok=false; $('prompt').textContent = translatedError(e.message); }
+  catch(e) { ok=false; $('prompt').textContent = $('genError').textContent || translatedError(e.message); }
   $('copy').disabled = !ok;
   $('save').disabled = !ok || $('download').disabled;
-  $('generate').disabled = !ok || !session?.enabled || !session.remaining || busy || sources.length>=8;
+  const count = Number($('count').value);
+  const slots = 8 - sources.length;
+  const live = !!session?.enabled;
+  const tooMany = !Number.isInteger(count) || count < 1 || count > 4 || count > session?.remaining || count > slots;
+  $('generate').disabled = !ok || !live || busy || tooMany;
+  if (live && !busy) {
+    $('remaining').textContent = session.remaining ?
+      tr('Осталось запросов за запуск: ', 'Requests left this run: ') + session.remaining :
+      tr('Лимит сеанса исчерпан. Проверьте Usage.', 'Session limit reached. Check Usage.');
+    if (count > slots) {
+      $('remaining').textContent += tr(' Свободно мест в галерее: ', ' Gallery slots left: ') + slots +
+        (slots ? tr('. Уменьшите число вариантов.', '. Choose fewer variations.') :
+          tr('. Сохраните файлы и обновите вкладку.', '. Save your files and reload.'));
+    } else if (session.remaining && count > session.remaining) {
+      $('remaining').textContent += tr('. Уменьшите число вариантов.', '. Choose fewer variations.');
+    }
+  }
 }
 for(const [id,[label]] of styles) $('style').add(new Option(label,id));
 for(const id of models) $('model').add(new Option(id.split('-').at(-1).replace(/^./, c=>c.toUpperCase()),id));
 for(const level of levels) $('quality').add(new Option(level,level));
-for(const id of Object.keys(defaults)) $(id).addEventListener('input',update);
+for(const ratio of Object.keys(generationSizes)) $('ratio').add(new Option(ratio,ratio));
+$('ratio').add(new Option('Свой','custom'));
+$('ratio').onchange = () => {
+  setSizes($('ratio').value, null, $('size').selectedIndex);
+  update();
+};
+for(const id of [...Object.keys(defaults),'count','genW','genH']) $(id).addEventListener('input',update);
 fill(defaults);
 
 function draw(target, img, format, pos, limit) {
@@ -114,11 +167,11 @@ for(const f of frames) {
 function sourceLabel(caption) {
   return caption.replace('Демо', tr('Демо','Demo')).replace('Файл', tr('Файл','File'));
 }
-function addSource(image,caption,brief=null) {
+function addSource(image,caption,brief=null,original=null) {
   if(sources.length>=8) throw Error(tr('В сеансе уже 8 изображений. Сохраните нужные файлы и обновите вкладку.', 'Eight images open. Save your files and reload.'));
   const b=document.createElement('button');
   const thumb=document.createElement('canvas');
-  const item={image,caption,b,brief,custom:{w:780,h:440},positions:Object.fromEntries(frames.map(f=>[f.id,50]))};
+  const item={image,caption,b,brief,original,custom:{w:780,h:440},positions:Object.fromEntries(frames.map(f=>[f.id,50]))};
   draw(thumb,image,{w:1,h:1},.5,72);
   b.append(thumb,caption);
   b.onclick=()=>{current=item;render();};
@@ -163,6 +216,7 @@ bind('download',()=>{
   file.toBlob(b=>download(b,name),'image/png');
 });
 bind('original',()=>{
+  if (current.original) return download(current.original,'source.png');
   const image=current.image;
   const c=document.createElement('canvas');
   c.width=image.width;c.height=image.height;
@@ -192,8 +246,10 @@ $('projectFile').onchange=async e=>{
 $('imageFile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   if (busy || sources.length>=8) return notify(tr('Дождитесь ответа или сохраните файлы и начните новый сеанс.', 'Wait for the result or save your files and reload.'));
-  if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>16*1024*1024)
-    return notify(tr('Выберите PNG, JPEG или WebP до 16 МБ.', 'Choose a PNG, JPEG or WebP up to 16 MB.'));
+  const maxMiB = f.type === 'image/png' ? 36 : 16;
+  if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>maxMiB*1024*1024)
+    return notify(tr('Выберите PNG до 36 МиБ либо JPEG или WebP до 16 МиБ.',
+      'Choose a PNG up to 36 MiB, or a JPEG or WebP up to 16 MiB.'));
   try {
     const bytes = new Uint8Array(await f.slice(0, 1024*1024).arrayBuffer());
     imageInfo(bytes, f.type);
@@ -214,66 +270,167 @@ $('imageFile').onchange=async e=>{
 for(const id of ['guide','credits']) bind(id,()=>$('help').showModal());
 bind('cancel',()=>$('review').close());
 bind('generate',()=>{
-  if (!session?.enabled || !session.remaining || busy) return;
-  const brief=validate(read());
-  pending={brief,id:crypto.randomUUID(),confirm:true};
-  $('requestInfo').textContent=brief.model+' · '+brief.quality+' · 1024 × 1024 PNG';
-  $('reviewText').textContent=compose(brief);
+  update();
+  if ($('generate').disabled) return;
+  const brief = validate(read());
+  const count = Number($('count').value);
+  pending = {brief,count};
+  $('requestInfo').textContent = [brief.model, brief.quality, prettySize(brief.size)+' PNG'].join(' · ');
+  $('reviewText').textContent = compose(brief);
+  $('reviewCount').textContent = tr('Платных запросов: ', 'Billable requests: ') + count +
+    tr(' · осталось в сеансе: ', ' · left this run: ') + session.remaining;
+  $('send').textContent = count === 1 ? tr('Отправить один запрос','Send one request') :
+    tr('Отправить ' + count + ' запроса', 'Send ' + count + ' requests');
   $('review').showModal();
+});
+$('review').onclose=()=>{pending=null;};
+
+// Keep only status and accounting in the rows. Full image data belongs to
+// the existing, bounded gallery and the server's original PNG file.
+function createJob() {
+  const controller = new AbortController();
+  const row = document.createElement('div');
+  const label = document.createElement('span');
+  const button = document.createElement('button');
+  const job = {id:crypto.randomUUID(), number:++serial, controller, row, label, button, state:'running'};
+  button.onclick = () => controller.abort();
+  row.append(label,button);
+  $('jobs').append(row);
+  return job;
+}
+function showJobs() {
+  if (!jobs.length) return;
+  const progress = {ready:0,stopped:0,error:0,running:0,decoding:0};
+  let sum = 0, priced = 0;
+  for (const job of jobs) {
+    const {row,label,button,state,number} = job;
+    progress[state]++;
+    const caption = {
+      running:tr('Генерация…','Generating…'), decoding:tr('Открываю PNG…','Opening PNG…'),
+      ready:tr('Готово','Ready'), stopped:tr('Остановлено','Stopped'), error:tr('Ошибка','Failed')
+    }[state];
+    const account = [];
+    if (job.tokens != null) account.push(job.tokens + tr(' ток.', ' tokens'));
+    if (job.micros != null) {
+      sum += job.micros;
+      priced++;
+      account.push('≈ $' + (job.micros/1e6).toFixed(6));
+    }
+    row.dataset.state = state;
+    label.textContent = ['API ' + number,caption,...account].join(' · ');
+    button.hidden = state !== 'running';
+    button.textContent = tr('Остановить','Stop');
+    button.setAttribute('aria-label', button.textContent + ' API ' + number);
+    if (state === 'error') {
+      const problem = document.createElement('small');
+      problem.textContent = job.error ? translatedError(job.error) :
+        tr('Нет результата. Проверьте Usage.', 'No result. Check Usage.');
+      label.append(problem);
+    }
+    if (job.saved !== undefined) {
+      const path = document.createElement('small');
+      if (job.saved) path.textContent = tr('Сохранено в ', 'Saved to ') + job.saved;
+      else {
+        path.className = 'unsaved';
+        path.textContent = tr('Автосохранение не удалось. Скачайте исходник вручную.',
+          'Autosave failed. Download the original manually.');
+      }
+      label.append(path);
+    }
+  }
+  const {ready,stopped,error,running,decoding} = progress;
+  $('progress').hidden = false;
+  $('stopAll').hidden = !running;
+  $('chargeWarning').hidden = !(running || stopped || error);
+  $('done').max = jobs.length;
+  $('done').value = jobs.length - running - decoding;
+  const counts = [tr('Готово ', 'Ready ') + ready + '/' + jobs.length];
+  if (stopped) counts.push(tr('Остановлено ', 'Stopped ') + stopped);
+  if (error) counts.push(tr('Ошибок ', 'Failed ') + error);
+  if (priced) counts.push(tr('Оценка за ', 'Estimate for ') + priced + '/' + jobs.length + ' ≈ $' + (sum/1e6).toFixed(6));
+  $('summary').textContent = counts.join(' · ');
+  $('done').setAttribute('aria-label',$('summary').textContent);
+}
+
+function decodePNG(base64) {
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(base64);
+  const raw = atob(base64);
+  const bytes = new Uint8Array(raw.length);
+  for (let i=0;i<raw.length;i++) bytes[i]=raw.charCodeAt(i);
+  return bytes;
+}
+async function runJob(job, brief) {
+  const {signal} = job.controller;
+  try {
+    const response = await fetch('/generate', {
+      method:'POST', headers:{'Content-Type':'application/json','X-Session':session.session},
+      body:JSON.stringify({id:job.id,brief,confirm:true}), redirect:'error', signal
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      job.state = 'error';
+      job.error = result.error;
+      return;
+    }
+    // The server has received the PNG. Stopping the remaining requests
+    // must not discard this one while the browser is decoding it.
+    job.state = 'decoding';
+    job.saved = result.saved;
+    job.micros = result.micros;
+    job.tokens = result.tokens;
+    showJobs();
+    const blob = new Blob([decodePNG(result.png)],{type:'image/png'});
+    result.png = null;
+    const image = await createImageBitmap(blob);
+    checkPixels(image.width, image.height);
+    addSource(image,'API '+job.number,brief,blob);
+    job.state = 'ready';
+  } catch {
+    job.state = signal.aborted ? 'stopped' : 'error';
+  } finally { showJobs(); }
+}
+bind('stopAll',()=>{
+  for (const job of jobs) if (job.state === 'running') job.controller.abort();
 });
 bind('send',async()=>{
   if (!pending || busy || !session?.enabled) return;
-  const job=pending;
-  pending=null;busy=true;$('review').close();
-  $('generate').textContent=tr('Создаем изображение…', 'Generating…');
-  $('load').disabled = $('language').disabled = $('open').disabled = true;
+  const {brief,count} = pending;
+  pending=null;
+  $('review').close();
+  if (sources.length + count > 8 || session.remaining < count) return update();
+  busy=true;
+  $('jobs').replaceChildren();
+  jobs = Array.from({length:count},createJob);
+  $('generate').hidden = $('remaining').hidden = true;
+  $('load').disabled = $('language').disabled = $('open').disabled = $('count').disabled = true;
   update();
-  let note=tr('Ответ не получен. Перед повтором проверьте Usage.', 'No response. Check Usage before retrying.');
+  showJobs();
   try {
-    const r=await fetch('/generate',{method:'POST',
-      headers:{'Content-Type':'application/json','X-Session':session.session},
-      body:JSON.stringify(job),redirect:'error'});
-    const result=await r.json();
-    if(!r.ok){note=translatedError(result.error);return;}
-    const binary=Uint8Array.from(atob(result.png),x=>x.charCodeAt(0));
-    const image=await createImageBitmap(new Blob([binary],{type:'image/png'}));
-    checkPixels(image.width, image.height);
-    addSource(image,'API '+sources.length,job.brief);
-    note = tr('PNG готов.', 'PNG ready.');
-    if (result.tokens != null) note += tr(' Токены: ', ' Tokens: ') + result.tokens + '.';
-    if (result.micros != null) note += tr(' Оценка по тарифу: ', ' Estimated cost: ') +
-      '$' + (result.micros / 1000000).toFixed(6) + '.';
-    note += tr(' Сохраните исходник.', ' Save the full image.');
-  }catch{note=tr('Не удалось получить PNG. Проверьте Usage перед повтором.', 'Could not open a PNG. Check Usage before retrying.');}
-  finally{
-    try {
-      const after = await readSession();
-      if (after.session !== session.session) throw Error();
-      session = after;
-    } catch { session = null; offlineError = true; }
+    await Promise.allSettled(jobs.map(job => runJob(job,brief)));
+    const after = await readSession();
+    if (after.session !== session.session) throw Error();
+    session = after;
+  } catch { session = null; offlineError = true; }
+  finally {
     busy = false;
-    $('load').disabled = $('language').disabled = $('open').disabled = false;
+    $('load').disabled = $('language').disabled = $('open').disabled = $('generate').hidden = false;
     displayMode();
-    $('apiHelp').textContent=note;update();notify(note);
+    showJobs();
+    notify($('summary').textContent);
   }
 });
-$('review').onclose=()=>{pending=null;};
 
 function displayMode() {
   const live = !!session?.enabled;
   $('mode').textContent = live ? tr('API включен', 'API on') :
     portable || offlineError ? tr('Локально','Offline') : tr('Демо','Demo');
   $('mode').classList.toggle('live', live);
-  $('model').disabled = $('quality').disabled = !live;
+  $('model').disabled = $('quality').disabled = $('count').disabled = !live || busy;
   $('generate').textContent = live ? tr('Проверить запрос','Review request') : tr('API отключен', 'API off');
-  $('remaining').hidden = !live;
-  if (live) {
-    $('remaining').textContent = session.remaining ?
-      tr('Осталось запросов за запуск: ', 'Requests left this run: ') + session.remaining :
-      tr('Лимит сеанса исчерпан. Проверьте Usage.', 'Session limit reached. Check Usage.');
-  }
+  $('remaining').hidden = !live || busy;
   $('apiHelp').textContent = live ?
-    tr('Один PNG за запрос. Платный баланс может расходоваться.', 'One PNG per request. Charges may apply.') :
+    tr('До четырёх платных запросов одновременно. Исходники PNG сохраняются на компьютере.',
+      'Up to four billable requests at once. Original PNGs are saved on this computer.') :
     offlineError ? tr('Сервер недоступен. Кадрирование работает.', 'Server offline. You can still crop images.') :
     tr('Для прямой генерации нужен локальный сервер в режиме API.', 'Direct generation requires the local server in API mode.');
   update();
@@ -284,6 +441,8 @@ function switchLanguage(next) {
   const preset = $('subject').value === previous.subject && $('details').value === previous.details;
   localize(next);
   $('language').textContent = tr('EN', 'RU');
+  $('ratio').lastElementChild.textContent = tr('Свой', 'Custom');
+  showJobs();
   if (preset) {
     const sampleText = tr(defaults, englishSample);
     $('subject').value = sampleText.subject;

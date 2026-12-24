@@ -18,7 +18,7 @@ export function localize(next) {
 export function translatedError(message) {
   if (language === 'ru') return message;
   if (message.includes('В тексте')) return 'Possible access key detected. Remove it from the brief.';
-  if (message.includes('Проверьте сюжет')) return 'Check the subject, style, model and quality.';
+  if (message.includes('Проверьте сюжет')) return 'Check the subject, style, model, size and quality.';
   if (message.includes('Лимит сеанса')) return 'Session limit reached. Check Usage before restarting.';
   if (message.includes('ключ')) return 'Check your project key, permissions and model access.';
   if (message.includes('Billing')) return 'Check your balance and rate limits in Billing and Limits.';
