@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Безопасность / Report a vulnerability
+    url: https://github.com/SEO-Gravity/image-brief-kit/security/advisories/new
+    about: Отправьте сведения об уязвимости приватно / Send the report privately

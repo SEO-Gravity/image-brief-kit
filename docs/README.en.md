@@ -1,0 +1,48 @@
+# Image Brief Kit by SEO-gravity.ru
+
+**[Русский](../README.md)** · [AI assistant guide](AI.en.md) · [API costs and credits](API.en.md) · [Contributing](../CONTRIBUTING.md) · [MIT](../LICENSE)
+
+Turn one image into a cover, a square post and a story. Adjust each crop independently and export PNGs offline. If you need a new image, build a prompt and paste it into your preferred image generator.
+
+**Free download** · [macOS ZIP](https://github.com/SEO-Gravity/image-brief-kit/releases/latest/download/Image-Brief-Kit-macOS.zip) · [Windows ZIP](https://github.com/SEO-Gravity/image-brief-kit/releases/latest/download/Image-Brief-Kit-Windows.zip) · [HTML](https://github.com/SEO-Gravity/image-brief-kit/releases/latest/download/Image-Brief-Kit.html)
+
+<p>
+  <img src="preview.jpg" width="51%" alt="Landscape cover crop">
+  <img src="square.jpg" width="28.69%" alt="Square crop">
+  <img src="story.jpg" width="16.14%" alt="Vertical story crop">
+</p>
+
+*Three crops of one demo image. The lighthouse is drawn locally in your browser.*
+
+## Export your first PNG
+
+1. Extract the ZIP and open `Image-Brief-Kit.html` in your browser, or open the single HTML download. Click **EN** in the header. No installation, account or key needed.
+2. Click **Open image** or try the lighthouse. Pick Cover (1280 × 720), Square (1024 × 1024), Story (1080 × 1920) or Custom size.
+3. Move the slider and click **Save PNG**. Save the original image and project JSON separately. To resume, open the image first, then the JSON.
+
+PNG, JPEG and WebP files up to 16 MiB and 16 MP are supported. Keep up to seven images plus the demo in one tab. Enlarging a crop does not add detail.
+
+## Costs
+
+| Action | Cost |
+| --- | --- |
+| Compose prompts, crop and save PNGs | Free and offline. Images stay in the browser |
+| Paste text into a chat | Your selected service's limits apply |
+| Use the OpenAI Images API | API credits or paid balance. Requires a separate server mode and confirmation for each request |
+
+At an illustrative **$0.02572 per attempt**, three variants cost around **$0.077**. Reframing a saved image requires no more API calls. [Budget examples, API credits and setup](API.en.md).
+
+## Development
+
+Both archives include editable source. Use [Node.js](https://nodejs.org/) 22.12 or newer. No packages to install.
+
+```sh
+npm start
+npm run verify
+```
+
+Open the loopback address printed by the first command. Stop with Ctrl+C before verification. Use `npm.cmd` in Windows PowerShell if needed. Verification builds the portable HTML and runs tests against a mock provider.
+
+[Codex, Claude, Gemini and small models](AI.en.md) · [Architecture](ARCHITECTURE.md) · [Report a bug or suggest a change](https://github.com/SEO-Gravity/image-brief-kit/issues/new/choose) · [Security](../SECURITY.md)
+
+[SEO-gravity.ru](https://seo-gravity.ru/) · [Releases](https://github.com/SEO-Gravity/image-brief-kit/releases)

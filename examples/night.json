@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "brief": {
+    "subject": "Светлая палатка на берегу озера. Раннее утро, за лесом видны горы.",
+    "style": "paper",
+    "details": "Три слоя бумаги. Синие горы и охристая палатка.",
+    "model": "gpt-image-2.6-flare",
+    "quality": "low"
+  },
+  "positions": { "cover": 25, "square": 50, "story": 57 }
+}

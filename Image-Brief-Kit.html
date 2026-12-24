@@ -1,0 +1,1222 @@
+<!doctype html>
+<html lang="ru" data-offline>
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xDlWQKp3MP19qS09NPWs15EsB1mFfJfkquL37Il+pYs='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Бесплатная студия для macOS и Windows. Кадрирование и экспорт PNG без загрузки на сервер, конструктор промптов для ChatGPT и дополнительный режим OpenAI Images API.">
+  <meta name="referrer" content="no-referrer">
+  <title>Image Brief Kit by SEO-gravity.ru</title>
+  <link rel="icon" href="data:,">
+  <style>:root {
+  color-scheme: light;
+  --text: #142f29;
+  --muted: #51655f;
+  --line: #cdd8d2;
+  --ink: #123b32;
+  --leaf: #00705b;
+  --paper: #f8faf8;
+  --mint: #dbf3e9;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  font: 15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  color: var(--text);
+}
+
+header, .heading, .brand, nav, .stats, .tools, .slider, .pair, #history {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+header, .heading, .stats, .tools {
+  justify-content: space-between;
+}
+
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+  padding: 16px max(4%,(100vw - 1200px)/2);
+}
+
+.brand {
+  font-size: 20px;
+  letter-spacing: -.7px;
+  font-weight: 750;
+}
+
+button, select, textarea, input {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--leaf);
+}
+
+button, select, textarea {
+  border-radius: 8px;
+  border: 1px solid #becdc6;
+  background: white;
+}
+
+button {
+  cursor: pointer;
+  padding: 9px 15px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+button:hover:not(:disabled) {
+  background: var(--mint);
+  border-color: #5c9680;
+}
+
+button:disabled {
+  background: #edf1ef;
+  color: #60736c;
+  cursor: default;
+}
+
+.primary {
+  color: white;
+  background: var(--ink);
+  border-color: transparent;
+  padding: 12px 19px;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--leaf);
+  border-color: transparent;
+}
+
+nav button, .text {
+  background: transparent;
+  border-color: transparent;
+}
+
+.text {
+  color: var(--leaf);
+  padding: 6px;
+}
+
+nav button:last-child {
+  border-color: var(--line);
+}
+
+:focus-visible {
+  outline: 3px solid #dc6c2d;
+  outline-offset: 3px;
+}
+
+main {
+  width: min(92%,1200px);
+  display: grid;
+  grid-template-columns: minmax(310px,32%) 1fr;
+  gap: clamp(24px,4vw,70px);
+  margin: 34px auto 50px;
+}
+
+main>section {
+  min-width: 0;
+}
+
+.brief {
+  border-right: 1px solid var(--line);
+  padding-right: clamp(20px,3vw,42px);
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+h1, .studio>.heading:first-child h2 {
+  font-size: 26px;
+  letter-spacing: -.85px;
+}
+
+.heading {
+  min-height: 40px;
+}
+
+h2 {
+  font-size: 18px;
+  letter-spacing: -.35px;
+}
+
+.mode {
+  background: var(--mint);
+  color: #006651;
+  padding: 4px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.mode.live {
+  background: #fde2cb;
+  color: #84330c;
+}
+
+label, summary {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+label {
+  display: block;
+  margin: 16px 0 6px;
+}
+
+select, textarea {
+  display: block;
+  width: 100%;
+  padding: 10px 11px;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+
+details {
+  margin: 16px 0;
+  cursor: pointer;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.5;
+  font-family: inherit;
+  background: #edf3f0;
+  padding: 14px;
+  border-radius: 8px;
+  max-height: 250px;
+  overflow: auto;
+  cursor: text;
+}
+
+#copy, #generate {
+  width: 100%;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 9px 0;
+}
+
+.api {
+  margin-top: 19px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.pair>div {
+  flex: 1;
+  min-width: 0;
+}
+
+.pair label {
+  margin-top: 7px;
+}
+
+#generate {
+  margin-top: 15px;
+}
+
+#room {
+  margin-top: 17px;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #e4ece8;
+  background-image: radial-gradient(#baccc3 .8px,transparent 1px);
+  background-size: 12px 12px;
+}
+
+#stage {
+  height: clamp(290px,42vh,480px);
+  padding: 21px 24px 12px;
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: minmax(0,1fr);
+}
+
+#stage canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  box-shadow: 0 3px 14px #132f2530;
+}
+
+.stats {
+  padding: 9px 17px;
+  background: #dfe9e3eb;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+#formats {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+#formats button {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 9px 5px;
+  font-size: 14px;
+}
+
+#formats button[aria-pressed=true], #history button[aria-pressed=true] {
+  border-color: var(--leaf);
+  box-shadow: inset 0 0 0 1px var(--leaf);
+  background: #e8f7ef;
+}
+
+.mini {
+  display: grid;
+  place-items: center;
+  flex: 0 0 53px;
+  height: 53px;
+}
+
+.mini canvas {
+  max-width: 60px;
+  max-height: 53px;
+}
+
+small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  display: block;
+  white-space: nowrap;
+}
+
+.slider {
+  flex: 1;
+  max-width: 60%;
+}
+
+.slider input {
+  width: 100%;
+  min-width: 38px;
+}
+
+.slider label {
+  margin: 0;
+  white-space: nowrap;
+}
+
+output {
+  min-width: 39px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lower {
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding-top: 14px;
+}
+
+#history {
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+#history button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 5px;
+  font-size: 13px;
+}
+
+#history canvas {
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+}
+
+#status:not(:empty) {
+  position: fixed;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: white;
+  padding: 13px 22px;
+  max-width: 92%;
+  width: max-content;
+  border-radius: 10px;
+  z-index: 5;
+}
+
+dialog {
+  background: white;
+  color: var(--text);
+  border: 0;
+  border-radius: 14px;
+  width: min(92%,570px);
+  padding: 28px;
+  max-height: 90vh;
+}
+
+dialog::backdrop {
+  background: #0b241cd1;
+}
+
+dialog p, li {
+  margin: 12px 0;
+}
+
+dialog a {
+  color: var(--leaf);
+}
+
+.close {
+  float: right;
+  padding: 0 8px;
+  font-size: 22px;
+}
+
+@media(max-width:1050px) {
+  .slider {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .slider input {
+    flex: 1;
+    max-width: 100%;
+  }
+
+  .slider label {
+    flex-basis: 100%;
+  }
+
+}
+
+@media(max-width:780px) {
+  header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  nav {
+    gap: 4px;
+  }
+
+  nav button {
+    font-size: 12px;
+    padding: 7px;
+  }
+
+  main {
+    grid-template-columns: 1fr;
+    margin-top: 22px;
+  }
+
+  .brief {
+    padding: 0 0 16px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .studio>.heading:first-child h2 {
+    font-size: 21px;
+  }
+
+  #formats {
+    gap: 6px;
+  }
+
+  #formats button {
+    padding: 7px;
+    font-size: 13px;
+  }
+
+  .stats {
+    gap: 3px;
+  }
+
+  #stage {
+    height: 300px;
+    padding: 18px 10px;
+  }
+
+  .tools .primary {
+    padding: 11px 14px;
+  }
+
+  .heading {
+    flex-wrap: wrap;
+  }
+
+  .slider {
+    max-width: 55%;
+  }
+
+  .stats span {
+    font-size: 12px;
+  }
+
+  .slider input {
+    width: 55px;
+  }
+
+  .tools {
+    flex-wrap: wrap;
+  }
+
+  .lower h2 {
+    font-size: 16px;
+  }
+
+}
+
+.brand small {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: 0;
+  margin-inline-start: 5px;
+  color: #49635b;
+}
+
+#full {
+  color: #883c10;
+}
+
+@media(max-width:850px) {
+  .brand small {
+    display: block;
+    margin-left: 0;
+  }
+
+  .brand {
+    line-height: 1.2;
+  }
+
+}
+
+#sizePanel {
+  margin-bottom: 14px;
+}
+
+.size-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 12px;
+}
+
+.size-row label {
+  margin: 0;
+}
+
+.size-row input {
+  width: 100%;
+  min-width: 0;
+  margin-top: 5px;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+#sizeError {
+  color: #983311;
+  font-size: 13px;
+}
+
+@media(max-width:600px), (min-width:781px) and (max-width:980px) {
+  #formats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+#language {
+  color: var(--leaf);
+  font-weight: 750;
+}
+
+#remaining:not([hidden]) {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+nav {
+  flex-wrap: wrap;
+}
+
+@media(max-width:900px) {
+  header { flex-wrap: wrap; }
+  .tools { flex-wrap: wrap; }
+}
+</style>
+
+</head>
+<body>
+<header>
+  <div class="brand"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#163932"/><path d="M5 8h13v13H5z" fill="#b9ebe2"/><path d="M13 13h13v13H13z" fill="#ff854e"/><path d="M13 13h5v8h-5z" fill="#fff"/></svg><span>Image Brief Kit <small>by SEO-gravity.ru</small></span></div>
+  <nav><button id="language" data-label="Switch to English|Перейти на русский" aria-label="Switch to English">EN</button><button id="open" data-en="Open project">Открыть проект</button><button id="save" data-en="Save JSON">Сохранить JSON</button><button id="guide" data-en="Quick start">Как начать</button></nav>
+</header>
+<main>
+<section class="brief">
+  <div class="heading"><h1 data-en="Brief">Задание</h1><span class="mode" id="mode">Локально</span></div>
+  <label for="subject" data-en="Subject">Что изобразить</label>
+  <textarea id="subject" maxlength="2000" rows="4" required></textarea>
+  <label for="style" data-en="Visual style">Визуальный стиль</label><select id="style"></select>
+  <label for="details" data-en="Color, light and details">Цвет, свет и детали</label>
+  <textarea id="details" maxlength="1000" rows="3"></textarea>
+  <details id="promptPanel"><summary data-en="Image prompt">Текст для генерации</summary><pre id="prompt"></pre></details>
+  <button class="primary" id="copy" data-en="Copy prompt">Скопировать задание</button>
+  <p class="hint" data-en="Paste this into an image generator. Open the result here.">Скопируйте текст в генератор изображений. Полученную картинку откройте здесь.</p>
+  <section class="api">
+    <div class="heading"><h2>Images API</h2><button class="text" id="credits" data-en="Credits and limits">Лимиты и бонусы</button></div>
+    <div class="pair"><div><label for="model" data-en="Model">Модель</label><select id="model"></select></div>
+    <div><label for="quality" data-en="Quality">Качество</label><select id="quality"></select></div></div>
+    <button id="generate" disabled>API отключен</button>
+    <p class="hint" id="remaining" hidden></p>
+    <p class="hint" id="apiHelp">В деморежиме запросы не отправляются. Можно подготовить текст и работать со своими файлами.</p>
+  </section>
+</section>
+<section class="studio">
+  <div class="heading"><h2 data-en="Crop">Кадрирование</h2><button id="load" data-en="Open image">Открыть картинку</button></div>
+  <div id="room">
+    <div id="stage">
+      <canvas id="output" data-label="Предпросмотр выбранного кадра|Crop preview" aria-label="Предпросмотр выбранного кадра"></canvas>
+    </div>
+    <div class="stats"><span id="source"></span><span id="extent"></span></div>
+  </div>
+  <div role="group" id="formats" data-label="Формат экспорта|Export format" aria-label="Формат экспорта"></div>
+  <div id="sizePanel" hidden>
+    <div class="size-row">
+      <label><span data-en="Width">Ширина</span> <input id="width" type="number" min="64" max="4096" value="780" step="1"></label>
+      <button id="swap" data-label="Поменять ширину и высоту|Swap width and height" title="Поменять ширину и высоту" aria-label="Поменять ширину и высоту">⇄</button>
+      <label><span data-en="Height">Высота</span> <input id="height" type="number" min="64" max="4096" value="440" step="1"></label>
+    </div>
+    <p id="sizeError" role="alert"></p>
+  </div>
+  <div class="tools">
+    <div class="slider"><label for="offset" id="direction">Сдвиг</label>
+      <input id="offset" type="range" min="0" max="100" value="50" step="1">
+      <output for="offset" id="percent"></output>
+    </div>
+    <button id="download" class="primary" data-en="Save PNG">Скачать PNG</button>
+  </div>
+  <p id="resample" class="hint"></p>
+  <div class="heading lower"><h2 data-en="Session images">Исходники сеанса</h2><button id="original" class="text" data-en="Save full image">Скачать исходник</button></div>
+  <div id="history"></div>
+  <button class="text" id="restore" hidden data-en="Restore prompt for this image">Вернуть задание этого исходника</button>
+  <p class="hint" id="full" hidden data-en="Session full. Save your files and reload the page.">Сеанс заполнен. Скачайте нужные файлы и обновите страницу.</p>
+  <p class="hint" data-en="Reloading clears images. JSON stores the prompt and crop settings only.">Исходники хранятся в этой вкладке до перезагрузки. В JSON сохраняются задание и настройки кадра.</p>
+</section>
+</main>
+<input type="file" id="imageFile" accept="image/png,image/webp,image/jpeg" hidden>
+<input type="file" id="projectFile" accept=".json,application/json" hidden>
+<div role="status" id="status" aria-live="polite"></div>
+<dialog id="help"><form method="dialog"><button class="close" data-label="Закрыть|Close" aria-label="Закрыть">×</button></form>
+  <h2 data-en="Your first PNG">Как получить первый PNG</h2>
+  <ol>
+    <li data-en="Open an image. Pick a format, adjust the crop and save the PNG.">Откройте картинку. Выберите формат, подвиньте кадр и скачайте PNG.</li>
+    <li data-en="For a new illustration, copy your brief into an image generator. A text-only assistant can suggest a subject and lighting.">Нужна новая иллюстрация? Заполните задание и скопируйте его в генератор. Текстовому помощнику можно поручить только описание сюжета и света.</li>
+    <li data-en="Keep the image and JSON separately. Open the image first, then its JSON.">Сохраните картинку и JSON отдельно. Чтобы продолжить, откройте картинку, затем ее JSON.</li>
+  </ol>
+  <h3 data-en="Limits and costs">Лимиты и расходы</h3>
+  <p data-en="Cropping is free. Chat tools have their own limits. Direct API calls use your organization’s API balance.">Кадрирование бесплатно. В чате действуют лимиты выбранного сервиса. Прямой вызов Images API расходует баланс вашей организации.</p>
+  <p data-en="Eligible ChatGPT Pro and Business subscribers must claim credits. Check the amount and expiry. Purchased credits can be used after the grant runs out.">Для подходящих подписок ChatGPT Pro и Business бонус нужно активировать. Проверьте сумму и дату окончания. После бонуса могут списаться купленные кредиты.</p>
+  <p><a href="https://chatgpt.com/settings/billing" target="_blank" rel="noopener noreferrer">Billing</a> · <a href="https://platform.openai.com/settings/organization/billing/credit-grants" target="_blank" rel="noopener noreferrer">Credit grants</a> · <a href="https://developers.openai.com/api/docs/guides/chatgpt-api-credits" target="_blank" rel="noopener noreferrer">OpenAI</a></p>
+  <p data-en="Direct generation needs the local server. The ZIP includes setup and cost examples.">Для прямой генерации нужен локальный сервер. Пошаговая инструкция и примеры расчета есть в архиве.</p>
+</dialog>
+<dialog id="review"><h2 data-en="Generate one image?">Создать один исходник?</h2>
+  <p id="requestInfo"></p><pre id="reviewText"></pre>
+  <p data-en="Only the text and settings go to OpenAI. Local photos stay in your browser.">В OpenAI уйдут текст и параметры. Локальные картинки останутся в браузере.</p>
+  <p data-en="Charges may apply. The app cannot see your balance. Purchased credits may be used.">Возможна оплата. Приложение не видит остаток бонусов. Если их мало, могут списаться купленные кредиты.</p>
+  <div class="heading"><button id="cancel" data-en="Cancel">Отмена</button><button id="send" class="primary" data-en="Send one request">Отправить один запрос</button></div>
+</dialog>
+<noscript>Включите JavaScript в браузере. / Please enable JavaScript in your browser.</noscript>
+<script type="module">
+// The same checks run before browser preview and again before a live request.
+const styles = new Map([
+  ['print', ['Печатный плакат', 'Шелкография, крупные плоские силуэты, ограниченная палитра и фактура бумаги.']],
+  ['photo', ['Фотография', 'Естественный рассеянный свет, правдоподобные материалы, выразительные детали.']],
+  ['paper', ['Бумажная сцена', 'Макет из цветной бумаги с мягкими тенями между слоями.']],
+  ['custom', ['Свой стиль', '']]
+]);
+const englishStyles = new Map([
+  ['print', ['Screen print', 'Screen print with bold silhouettes, a limited palette and paper texture.']],
+  ['photo', ['Photograph', 'Soft natural light, realistic materials and expressive details.']],
+  ['paper', ['Paper scene', 'Cut paper diorama with soft shadows between layers.']],
+  ['custom', ['Custom style', '']]
+]);
+const englishSample = {
+  subject: 'A lighthouse on a rocky northern coast. The setting sun leaves a long reflection on the water.',
+  details: 'Dark pines, turquoise sea and warm orange light.'
+};
+const frames = [
+  { id: 'cover', name: 'Обложка', en: 'Cover', w: 1280, h: 720 },
+  { id: 'square', name: 'Квадрат', en: 'Square', w: 1024, h: 1024 },
+  { id: 'story', name: 'История', en: 'Story', w: 1080, h: 1920 },
+  { id: 'custom', name: 'Свой размер', en: 'Custom size', w: 780, h: 440 }
+];
+const models = ['gpt-image-2.6-flare', 'gpt-image-2.6-sunburst'];
+const levels = ['low', 'medium', 'high'];
+const defaults = {
+  subject: 'Одинокий маяк на скале в северной бухте. За ним заходит солнце, на воде длинное отражение.',
+  style: 'print', details: 'Темная хвоя, бирюзовое море и теплый оранжевый свет.',
+  model: models[0], quality: levels[0]
+};
+const ownKeys = (obj, allowed) => obj && typeof obj === 'object' &&
+  !Array.isArray(obj) && Object.keys(obj).every(k => allowed.includes(k));
+
+function validate(data) {
+  if (!ownKeys(data, [...Object.keys(defaults), 'language']) ||
+      (Object.hasOwn(data, 'language') && !['ru', 'en'].includes(data.language)) ||
+      typeof data.subject !== 'string' ||
+      !data.subject.trim() || data.subject.length > 2000 ||
+      typeof data.details !== 'string' || data.details.length > 1000 ||
+      !styles.has(data.style) || !models.includes(data.model) || !levels.includes(data.quality)) {
+    throw Error('Проверьте сюжет, стиль, модель и качество.');
+  }
+  const text = data.subject + '\n' + data.details;
+  if (/sk-[a-zA-Z0-9_-]{20,}|gh[pousr]_[a-zA-Z0-9]{28,}|github_pat_[a-zA-Z0-9_]{25,}|-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(text)) {
+    throw Error('В тексте возможен ключ доступа. Уберите его из задания.');
+  }
+  return { ...data, subject: data.subject.trim(), details: data.details.trim() };
+}
+
+function compose(data) {
+  const b = validate(data);
+  if (b.language === 'en') {
+    return ['Create one square image.', b.subject, englishStyles.get(b.style)?.[1] ?? styles.get(b.style)[1], b.details,
+      'Allow both 16:9 and 9:16 crops. Keep the subject inside the central half on each axis. Extend the background to the edges.',
+      'No borders, lettering, titles or collages.'].filter(Boolean).join('\n');
+  }
+  return ['Создай одно квадратное изображение.', b.subject, styles.get(b.style)[1], b.details,
+    'Картинку будут кадрировать под 16:9 и 9:16. Держи ключевые детали в центральной половине кадра по обеим осям. Продолжи фон до края.',
+    'Без коллажей, рамок, титров и надписей.'].filter(Boolean).join('\n');
+}
+
+// Largest crop of the requested aspect. Position is a fraction of unused space.
+function crop(width, height, frame, pos = 0.5) {
+  if (![width, height, frame.w, frame.h].every(n => Number.isFinite(n) && n > 0) ||
+      !Number.isFinite(pos) || pos < 0 || pos > 1) throw Error('Некорректный кадр.');
+  const scale = Math.min(width / frame.w, height / frame.h);
+  const w = Math.min(width, frame.w * scale);
+  const h = Math.min(height, frame.h * scale);
+  return { x: (width - w) * pos, y: (height - h) * pos, w, h,
+    axis: width - w > 0.001 ? 'x' : height - h > 0.001 ? 'y' : null,
+    retained: Math.round(w * h / (width * height) * 1000) / 10,
+    enlarged: scale < 1 - 1e-8 };
+}
+
+// Position is per source. Only plain dimensions are accepted from portable projects.
+function customSize(data) {
+  if (!ownKeys(data, ['w', 'h']) ||
+      ![data.w, data.h].every(n => Number.isInteger(n) && n >= 64 && n <= 4096) ||
+      data.w * data.h > 16000000) {
+    throw Error('Укажите целые размеры от 64 до 4096 пикселей. Максимум 16 Мп.');
+  }
+  return { w: data.w, h: data.h };
+}
+
+function previewSize(format, limit) {
+  const scale = Math.min(1, limit / Math.max(format.w, format.h));
+  return { w: Math.max(1, Math.round(format.w * scale)), h: Math.max(1, Math.round(format.h * scale)) };
+}
+
+function readProject(value) {
+  const old = value?.version === 1;
+  const keys = old ? ['version','brief','positions'] : ['version','brief','positions','custom'];
+  if (!ownKeys(value, keys) || (!old && value.version !== 2) ||
+      !ownKeys(value.positions, frames.filter(f => !old || f.id !== 'custom').map(f => f.id))) {
+    throw Error('Нужен проект Image Brief Kit версии 1 или 2.');
+  }
+  const brief = validate(value.brief);
+  const custom = old ? { w: 780, h: 440 } : customSize(value.custom);
+  const positions = {};
+  for (const { id } of frames) {
+    const n = old && id === 'custom' ? 50 : value.positions[id];
+    if (!Number.isInteger(n) || n < 0 || n > 100) throw Error('Проверьте положение кадра.');
+    positions[id] = n;
+  }
+  return { version: 2, brief, positions, custom };
+}
+
+// A reproducible test chart drawn here, with off-centre landmarks for checking crops.
+function sample() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 1600;
+  const g = c.getContext('2d');
+  g.scale(1.6,1.6);
+  let seed = 47;
+  const rnd = () => (seed = seed * 16807 % 2147483647)/2147483647;
+  const shape = (color,...pts) => {
+    g.fillStyle = color; g.beginPath();
+    for (const [x,y] of pts) g.lineTo(x,y);
+    g.closePath(); g.fill();
+  };
+  const rect = (color,...box) => {g.fillStyle=color; g.fillRect(...box);};
+  const ink = '#112d38', pine = '#175661', foam = '#fbe5b9', red = '#eb552d';
+  const sky = g.createLinearGradient(0,0,0,613);
+  sky.addColorStop(0,'#1a646c'); sky.addColorStop(.51,'#8dccb0'); sky.addColorStop(1,'#ffe2a4');
+  rect(sky,0,0,1000,618);
+  g.fillStyle='#ff773c';g.beginPath();g.arc(605,426,149,0,2*Math.PI);g.fill();
+  for(let i=0;i<42;i++) rect('#fff4c12e',rnd()*980,200+rnd()*310,20+rnd()*100,1+rnd()*4);
+  for(const [x,y,s] of [[292,354,15],[323,330,9],[355,362,13],[731,288,11],[760,308,7]])
+    shape(ink,[x-s,y-s*.45],[x,y-2],[x+s,y-s*.5],[x,y+3]);
+  function ridge(y,color,offset) {
+    const pts = [];
+    for(let x=0;x<=1020;x+=10){
+      const h=y-0.46*Math.abs(x-500)+Math.sin(x*.021+offset)*21+Math.cos(x*.054)*6-rnd()*12;
+      pts.push([x,h]);
+    }
+    shape(color,...pts,[1010,690],[0,690]);
+  }
+  ridge(635,'#669884',2);ridge(669,'#337b76',5);ridge(728,pine,0);
+  const sea=g.createLinearGradient(0,615,0,1000);
+  sea.addColorStop(0,'#6bc3ae');sea.addColorStop(1,'#114158');
+  rect(sea,0,610,1000,390);
+  for(let i=0;i<1480;i++){
+    const y=610+rnd()*390,x=rnd()*1050-65;
+    rect(Math.abs(x-587)<rnd()*114?'#ffd27da8':rnd()>.5?'#bce3c73c':'#15454e42',x,y,6+rnd()*64,1+rnd()*3);
+  }
+  shape(ink,[0,506],[135,572],[239,590],[278,574],[368,556],[438,562],[482,540],[536,559],[568,610],[636,658],[691,661],[765,718],[582,718],[564,688],[228,772],[0,777]);
+  shape(pine,[0,540],[209,626],[422,562],[289,625],[330,680],[178,657],[0,721]);
+  shape('#27596a',[322,626],[450,564],[489,608],[461,593],[421,646],[363,688]);
+  shape('#dd713c',[486,539],[531,555],[580,630],[513,581]);
+  for(let x=0;x<365;x+=8+rnd()*15){
+    const y=559+Math.sin(x/102)*35,h=20+(1-x/365)*rnd()*200;
+    for(let j=0;j<3;j++) shape(ink,[x,y-h+j*h*.23],[x-h*.14,y-h*.51+j*h*.3],[x+h*.14,y-h*.51+j*h*.3]);
+    rect(ink,x-2,y-h*.6,5,h*.78);
+  }
+  rect(foam,357,512,83,49);rect('#c7a581',414,512,28,49);
+  shape(red,[342,514],[366,488],[422,488],[451,514]);rect(ink,371,529,13,16);rect(ink,395,529,13,32);
+  shape(foam,[455,371],[503,371],[523,556],[434,556]);
+  shape('#e6b07f',[485,371],[503,371],[523,556],[493,556]);
+  shape(red,[448,427],[509,427],[514,468],[443,468]);
+  rect(ink,441,362,76,13);rect(ink,452,323,54,39);rect('#ffbb48',457,329,44,28);rect(foam,469,329,19,28);
+  rect(ink,477,288,4,30);shape(ink,[442,325],[479,300],[516,325]);rect(ink,464,388,10,19);rect(ink,465,484,9,16);rect(ink,463,521,18,35);
+  for(let x=438;x<=522;x+=14) rect(ink,x,345,2,21);
+  rect(ink,437,345,87,2);
+  shape(ink,[0,727],[116,776],[280,743],[238,825],[349,850],[435,948],[561,1000],[0,1000]);
+  shape(ink,[1000,661],[938,718],[912,725],[881,788],[801,831],[758,915],[651,958],[604,1000],[1000,1000]);
+  const grain=g.getImageData(0,0,c.width,c.height);
+  for(let i=0;i<grain.data.length;i+=4){
+    const d=(rnd()-.5)*18;
+    for(let j=0;j<3;j++) grain.data[i+j]+=d;
+  }
+  g.putImageData(grain,0,0);
+  return c;
+}
+
+// Read dimensions before asking the browser to allocate the decoded bitmap.
+// The decoder still validates the full file and its final dimensions.
+function checkPixels(width, height) {
+  if (![width, height].every(n => Number.isInteger(n) && n > 0 && n <= 8192) ||
+      width * height > 16000000) throw Error('dimensions');
+  return { width, height };
+}
+
+function imageInfo(bytes, type) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const marker = i => view.getUint32(i);
+  if (type === 'image/png' && marker(0) === 0x89504e47 && marker(4) === 0x0d0a1a0a &&
+      marker(8) === 13 && marker(12) === 0x49484452) {
+    return checkPixels(marker(16), marker(20));
+  }
+  if (type === 'image/jpeg' && view.getUint16(0) === 0xffd8) {
+    let i = 2;
+    while (i + 3 < bytes.length && bytes[i++] === 0xff) {
+      while (bytes[i] === 0xff) i++;
+      const tag = bytes[i++];
+      if (tag === 0xd9 || tag === 0xda) break;
+      if (tag === 0x01 || (tag >= 0xd0 && tag <= 0xd7)) continue;
+      const length = view.getUint16(i);
+      if (length < 2) break;
+      if (tag >= 0xc0 && tag <= 0xcf && ![0xc4,0xc8,0xcc].includes(tag) && length >= 8) {
+        return checkPixels(view.getUint16(i+5), view.getUint16(i+3));
+      }
+      i += length;
+    }
+  }
+  if (type === 'image/webp' && marker(0) === 0x52494646 && marker(8) === 0x57454250) {
+    const tag = marker(12);
+    if (tag === 0x56503858) {
+      const u24 = i => view.getUint16(i,true) + 65536 * view.getUint8(i+2);
+      return checkPixels(u24(24)+1, u24(27)+1);
+    }
+    if (tag === 0x5650384c && bytes[20] === 0x2f) {
+      const packed = view.getUint32(21,true);
+      return checkPixels((packed & 16383)+1, ((packed >>> 14) & 16383)+1);
+    }
+    if (tag === 0x56503820 && view.getUint16(23) === 0x9d01 && bytes[25] === 0x2a) {
+      return checkPixels(view.getUint16(26,true) & 16383, view.getUint16(28,true) & 16383);
+    }
+  }
+  throw Error('format');
+}
+
+// Only static UI labels are translated. Never modify a user's prompt or HTML.
+let language = 'ru';
+const tr = (ru, en) => language === 'en' ? en : ru;
+function localize(next) {
+  language = next;
+  document.documentElement.lang = next;
+  for (const el of document.querySelectorAll('[data-en]')) {
+    if (!el.dataset.ru) el.dataset.ru = el.textContent;
+    el.textContent = el.dataset[next];
+  }
+  for (const el of document.querySelectorAll('[data-label]')) {
+    const title = el.dataset.label.split('|')[next === 'en' ? 1 : 0];
+    el.setAttribute('aria-label', title);
+    if (el.hasAttribute('title')) el.title = title;
+  }
+}
+
+function translatedError(message) {
+  if (language === 'ru') return message;
+  if (message.includes('В тексте')) return 'Possible access key detected. Remove it from the brief.';
+  if (message.includes('Проверьте сюжет')) return 'Check the subject, style, model and quality.';
+  if (message.includes('Лимит сеанса')) return 'Session limit reached. Check Usage before restarting.';
+  if (message.includes('ключ')) return 'Check your project key, permissions and model access.';
+  if (message.includes('Billing')) return 'Check your balance and rate limits in Billing and Limits.';
+  if (message.includes('занят')) return 'Duplicate request or busy server.';
+  if (message.includes('отклонен')) return 'Request rejected. Check prompt and model settings.';
+  return 'Unable to complete this request. Check Usage before trying again.';
+}
+
+const $ = id => document.getElementById(id);
+const bind = (id,fn) => $(id).addEventListener('click',fn);
+const canvas = $('output');
+const sources = [];
+const portable = location.protocol === 'file:' || document.documentElement.hasAttribute('data-offline');
+let offlineError = false;
+const thumbs = [];
+let timer, current, frame = frames[0], session, pending, busy = false;
+
+function notify(message) {
+  clearTimeout(timer);
+  $('status').textContent = message;
+  timer = setTimeout(()=> { $('status').textContent = ''; }, 7500);
+}
+function download(blob,name) {
+  if(!blob) return notify(tr('Не удалось создать файл.', 'Could not save this file.'));
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  link.click();
+  setTimeout(()=> URL.revokeObjectURL(link.href),30000);
+}
+function read() {
+  const values = Object.fromEntries(Object.keys(defaults).map(k => [k, $(k).value]));
+  return { ...values, language: document.documentElement.lang };
+}
+function fill(brief) {
+  if (current && (brief.language ?? 'ru') !== document.documentElement.lang) {
+    switchLanguage(brief.language ?? 'ru');
+  }
+  for(const k of Object.keys(defaults)) $(k).value = brief[k];
+  update();
+}
+function update() {
+  let ok = true;
+  try { $('prompt').textContent = compose(read()); }
+  catch(e) { ok=false; $('prompt').textContent = translatedError(e.message); }
+  $('copy').disabled = !ok;
+  $('save').disabled = !ok || $('download').disabled;
+  $('generate').disabled = !ok || !session?.enabled || !session.remaining || busy || sources.length>=8;
+}
+for(const [id,[label]] of styles) $('style').add(new Option(label,id));
+for(const id of models) $('model').add(new Option(id.split('-').at(-1).replace(/^./, c=>c.toUpperCase()),id));
+for(const level of levels) $('quality').add(new Option(level,level));
+for(const id of Object.keys(defaults)) $(id).addEventListener('input',update);
+fill(defaults);
+
+function draw(target, img, format, pos, limit) {
+  const a = crop(img.width,img.height,format,pos);
+  const size = previewSize(format, limit);
+  if (target.width !== size.w) target.width = size.w;
+  if (target.height !== size.h) target.height = size.h;
+  const g = target.getContext('2d');
+  g.clearRect(0,0,size.w,size.h);
+  g.imageSmoothingQuality='high';
+  g.drawImage(img,a.x,a.y,a.w,a.h,0,0,target.width,target.height);
+  return a;
+}
+function dimensions(f) {
+  return f.id === 'custom' ? { ...f, ...current.custom } : f;
+}
+function render(onlyActive = false) {
+  const {image,positions,caption} = current;
+  $('restore').hidden = !current.brief;
+  $('full').hidden = sources.length < 8;
+  const custom = frame.id === 'custom';
+  $('sizePanel').hidden = !custom;
+  if (!onlyActive) {
+    $('width').value = current.custom.w;
+    $('height').value = current.custom.h;
+    $('sizeError').textContent = '';
+    $('download').disabled = false;
+    update();
+  }
+  const a = draw(canvas,image,dimensions(frame),positions[frame.id]/100,1280);
+  $('source').textContent = sourceLabel(caption)+' · '+image.width+' × '+image.height;
+  $('extent').textContent = tr('В кадре ', 'Keeping ')+a.retained.toLocaleString(document.documentElement.lang)+tr('% площади', '% of area');
+  $('direction').textContent = a.axis === 'x' ? tr('По горизонтали', 'Horizontal') : a.axis === 'y' ? tr('По вертикали', 'Vertical') : tr('Кадр целиком', 'Full frame');
+  $('offset').disabled = !a.axis;
+  $('percent').textContent = a.axis ? positions[frame.id]+'%' : '';
+  $('offset').value = positions[frame.id];
+  $('resample').textContent = a.enlarged ?
+    tr('Для этого размера браузер увеличит фрагмент. Новых деталей при этом не появится.', 'This crop will be enlarged. Upscaling adds no detail.') :
+    tr('Экспорт выполняется в браузере без обращения к API.', 'Export runs in this browser without an API call.');
+  for(const t of thumbs) {
+    if (onlyActive && t.f.id !== frame.id) continue;
+    const target = dimensions(t.f);
+    t.label.firstChild.nodeValue = tr(t.f.name, t.f.en ?? t.f.name);
+    t.small.textContent = target.w+' × '+target.h;
+    draw(t.c,image,target,positions[t.f.id]/100,128);
+    t.b.setAttribute('aria-pressed',String(t.f.id===frame.id));
+  }
+  for (const s of sources) {
+    s.b.lastChild.nodeValue = sourceLabel(s.caption);
+    s.b.setAttribute('aria-pressed', String(s === current));
+  }
+}
+for(const f of frames) {
+  const b=document.createElement('button'), mini=document.createElement('span');
+  const label=document.createElement('span'), small=document.createElement('small');
+  const c=document.createElement('canvas');
+  mini.className='mini';mini.append(c);
+  label.textContent=f.name;
+  small.textContent=f.w+' × '+f.h;
+  label.append(small); b.append(mini,label);
+  b.onclick=()=>{frame=f;render();};
+  $('formats').append(b);thumbs.push({f,c,b,small,label});
+}
+function sourceLabel(caption) {
+  return caption.replace('Демо', tr('Демо','Demo')).replace('Файл', tr('Файл','File'));
+}
+function addSource(image,caption,brief=null) {
+  if(sources.length>=8) throw Error(tr('В сеансе уже 8 изображений. Сохраните нужные файлы и обновите вкладку.', 'Eight images open. Save your files and reload.'));
+  const b=document.createElement('button');
+  const thumb=document.createElement('canvas');
+  const item={image,caption,b,brief,custom:{w:780,h:440},positions:Object.fromEntries(frames.map(f=>[f.id,50]))};
+  draw(thumb,image,{w:1,h:1},.5,72);
+  b.append(thumb,caption);
+  b.onclick=()=>{current=item;render();};
+  $('history').append(b);
+  sources.push(item);current=item;render();update();
+}
+addSource(sample(),'Демо');
+let scheduled = false;
+function scheduleRender() {
+  if (scheduled) return;
+  scheduled = true;
+  requestAnimationFrame(() => { scheduled = false; render(true); });
+}
+$('offset').oninput = () => {
+  current.positions[frame.id] = Number($('offset').value);
+  scheduleRender();
+};
+function changeSize() {
+  try {
+    current.custom = customSize({w: $('width').valueAsNumber, h: $('height').valueAsNumber});
+    $('sizeError').textContent = '';
+    $('download').disabled = false;
+    scheduleRender();
+  } catch (error) {
+    $('sizeError').textContent = tr(error.message, 'Use whole numbers from 64 to 4096 px, up to 16 MP.');
+    $('download').disabled = true;
+  }
+  update();
+}
+for (const id of ['width','height']) $(id).oninput = changeSize;
+bind('swap', () => {
+  const width = $('width').value;
+  $('width').value = $('height').value;
+  $('height').value = width;
+  changeSize();
+});
+bind('download',()=>{
+  const target = dimensions(frame);
+  const file = document.createElement('canvas');
+  draw(file, current.image, target, current.positions[frame.id]/100, Infinity);
+  const name=target.id+'-'+target.w+'x'+target.h+'.png';
+  file.toBlob(b=>download(b,name),'image/png');
+});
+bind('original',()=>{
+  const image=current.image;
+  const c=document.createElement('canvas');
+  c.width=image.width;c.height=image.height;
+  c.getContext('2d').drawImage(image,0,0);
+  c.toBlob(b=>download(b,'source.png'),'image/png');
+});
+bind('copy',async()=>{
+  try {await navigator.clipboard.writeText(compose(read()));notify(tr('Задание скопировано.', 'Prompt copied.'));}
+  catch { $('promptPanel').open=true;window.getSelection().selectAllChildren($('prompt'));notify(tr('Скопируйте выделенный текст вручную.', 'Copy the selected text manually.')); }
+});
+bind('restore',()=>{if(current.brief){fill(current.brief);notify(tr('Возвращены настройки генерации выбранной картинки.', 'Prompt and model settings restored.'));}});
+bind('save',()=>{
+  const data = readProject({version:2,brief:read(),positions:current.positions,custom:current.custom});
+  download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'brief.json');
+});
+bind('open',()=>$('projectFile').click());
+bind('load',()=>$('imageFile').click());
+$('projectFile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try {
+    if(file.size>32768) throw Error();
+    const data=readProject(JSON.parse(await file.text()));
+    fill(data.brief);current.positions=data.positions;current.custom=data.custom;render();
+    notify(tr('Задание и кадры загружены для текущего исходника.', 'Prompt and crops applied to the current image.'));
+  } catch { notify(tr('Нужен JSON проекта версии 1 или 2 до 32 КБ.', 'Choose a valid v1 or v2 project JSON up to 32 KB.')); }
+};
+$('imageFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if (busy || sources.length>=8) return notify(tr('Дождитесь ответа или сохраните файлы и начните новый сеанс.', 'Wait for the result or save your files and reload.'));
+  if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>16*1024*1024)
+    return notify(tr('Выберите PNG, JPEG или WebP до 16 МБ.', 'Choose a PNG, JPEG or WebP up to 16 MB.'));
+  try {
+    const bytes = new Uint8Array(await f.slice(0, 1024*1024).arrayBuffer());
+    imageInfo(bytes, f.type);
+    const img=await createImageBitmap(f);
+    if(img.width*img.height>16000000 || img.width>8192 || img.height>8192) {
+      img.close();return notify(tr('Слишком большое изображение. Максимум 16 Мп и 8192 пикселя по стороне.', 'Image too large. Maximum 16 MP and 8192 px per side.'));
+    }
+    if(busy){img.close();return notify(tr('Дождитесь завершения генерации.', 'Wait for generation to finish.'));}
+    addSource(img,'Файл '+sources.length);
+  } catch (error) {
+    if (error.message === 'dimensions') {
+      notify(tr('Максимум 16 Мп и 8192 пикселя по стороне.', 'Maximum 16 MP and 8192 px per side.'));
+    } else {
+      notify(tr('Не удалось прочитать файл. Пересохраните его как PNG или JPEG.', 'Could not read the file. Try resaving as PNG or JPEG.'));
+    }
+  }
+};
+for(const id of ['guide','credits']) bind(id,()=>$('help').showModal());
+bind('cancel',()=>$('review').close());
+bind('generate',()=>{
+  if (!session?.enabled || !session.remaining || busy) return;
+  const brief=validate(read());
+  pending={brief,id:crypto.randomUUID(),confirm:true};
+  $('requestInfo').textContent=brief.model+' · '+brief.quality+' · 1024 × 1024 PNG';
+  $('reviewText').textContent=compose(brief);
+  $('review').showModal();
+});
+bind('send',async()=>{
+  if (!pending || busy || !session?.enabled) return;
+  const job=pending;
+  pending=null;busy=true;$('review').close();
+  $('generate').textContent=tr('Создаем изображение…', 'Generating…');
+  $('load').disabled = $('language').disabled = $('open').disabled = true;
+  update();
+  let note=tr('Ответ не получен. Перед повтором проверьте Usage.', 'No response. Check Usage before retrying.');
+  try {
+    const r=await fetch('/generate',{method:'POST',
+      headers:{'Content-Type':'application/json','X-Session':session.session},
+      body:JSON.stringify(job),redirect:'error'});
+    const result=await r.json();
+    if(!r.ok){note=translatedError(result.error);return;}
+    const binary=Uint8Array.from(atob(result.png),x=>x.charCodeAt(0));
+    const image=await createImageBitmap(new Blob([binary],{type:'image/png'}));
+    checkPixels(image.width, image.height);
+    addSource(image,'API '+sources.length,job.brief);
+    note = tr('PNG готов.', 'PNG ready.');
+    if (result.tokens != null) note += tr(' Токены: ', ' Tokens: ') + result.tokens + '.';
+    if (result.micros != null) note += tr(' Оценка по тарифу: ', ' Estimated cost: ') +
+      '$' + (result.micros / 1000000).toFixed(6) + '.';
+    note += tr(' Сохраните исходник.', ' Save the full image.');
+  }catch{note=tr('Не удалось получить PNG. Проверьте Usage перед повтором.', 'Could not open a PNG. Check Usage before retrying.');}
+  finally{
+    try {
+      const after = await readSession();
+      if (after.session !== session.session) throw Error();
+      session = after;
+    } catch { session = null; offlineError = true; }
+    busy = false;
+    $('load').disabled = $('language').disabled = $('open').disabled = false;
+    displayMode();
+    $('apiHelp').textContent=note;update();notify(note);
+  }
+});
+$('review').onclose=()=>{pending=null;};
+
+function displayMode() {
+  const live = !!session?.enabled;
+  $('mode').textContent = live ? tr('API включен', 'API on') :
+    portable || offlineError ? tr('Локально','Offline') : tr('Демо','Demo');
+  $('mode').classList.toggle('live', live);
+  $('model').disabled = $('quality').disabled = !live;
+  $('generate').textContent = live ? tr('Проверить запрос','Review request') : tr('API отключен', 'API off');
+  $('remaining').hidden = !live;
+  if (live) {
+    $('remaining').textContent = session.remaining ?
+      tr('Осталось запросов за запуск: ', 'Requests left this run: ') + session.remaining :
+      tr('Лимит сеанса исчерпан. Проверьте Usage.', 'Session limit reached. Check Usage.');
+  }
+  $('apiHelp').textContent = live ?
+    tr('Один PNG за запрос. Платный баланс может расходоваться.', 'One PNG per request. Charges may apply.') :
+    offlineError ? tr('Сервер недоступен. Кадрирование работает.', 'Server offline. You can still crop images.') :
+    tr('Для прямой генерации нужен локальный сервер в режиме API.', 'Direct generation requires the local server in API mode.');
+  update();
+}
+
+function switchLanguage(next) {
+  const previous = tr(defaults, englishSample);
+  const preset = $('subject').value === previous.subject && $('details').value === previous.details;
+  localize(next);
+  $('language').textContent = tr('EN', 'RU');
+  if (preset) {
+    const sampleText = tr(defaults, englishSample);
+    $('subject').value = sampleText.subject;
+    $('details').value = sampleText.details;
+  }
+  for (const option of $('style').options) {
+    const label = styles.get(option.value)[0];
+    option.text = tr(label, englishStyles.get(option.value)?.[0] ?? label);
+  }
+  $('status').textContent = '';
+  displayMode();
+  render();
+}
+bind('language', () => switchLanguage(tr('en','ru')));
+
+async function readSession() {
+  const response = await fetch('/session', { cache: 'no-store', redirect: 'error' });
+  if (!response.ok) throw Error('session');
+  return response.json();
+}
+async function init() {
+  if (!portable) {
+    try { session = await readSession(); }
+    catch { offlineError = true; }
+  }
+  displayMode();
+}
+init();
+
+</script>
+</body></html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Бесплатная студия для macOS и Windows. Кадрирование и экспорт PNG без загрузки на сервер, конструктор промптов для ChatGPT и дополнительный режим OpenAI Images API.">
+  <meta name="referrer" content="no-referrer">
+  <title>Image Brief Kit by SEO-gravity.ru</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#163932"/><path d="M5 8h13v13H5z" fill="#b9ebe2"/><path d="M13 13h13v13H13z" fill="#ff854e"/><path d="M13 13h5v8h-5z" fill="#fff"/></svg><span>Image Brief Kit <small>by SEO-gravity.ru</small></span></div>
+  <nav><button id="language" data-label="Switch to English|Перейти на русский" aria-label="Switch to English">EN</button><button id="open" data-en="Open project">Открыть проект</button><button id="save" data-en="Save JSON">Сохранить JSON</button><button id="guide" data-en="Quick start">Как начать</button></nav>
+</header>
+<main>
+<section class="brief">
+  <div class="heading"><h1 data-en="Brief">Задание</h1><span class="mode" id="mode">Локально</span></div>
+  <label for="subject" data-en="Subject">Что изобразить</label>
+  <textarea id="subject" maxlength="2000" rows="4" required></textarea>
+  <label for="style" data-en="Visual style">Визуальный стиль</label><select id="style"></select>
+  <label for="details" data-en="Color, light and details">Цвет, свет и детали</label>
+  <textarea id="details" maxlength="1000" rows="3"></textarea>
+  <details id="promptPanel"><summary data-en="Image prompt">Текст для генерации</summary><pre id="prompt"></pre></details>
+  <button class="primary" id="copy" data-en="Copy prompt">Скопировать задание</button>
+  <p class="hint" data-en="Paste this into an image generator. Open the result here.">Скопируйте текст в генератор изображений. Полученную картинку откройте здесь.</p>
+  <section class="api">
+    <div class="heading"><h2>Images API</h2><button class="text" id="credits" data-en="Credits and limits">Лимиты и бонусы</button></div>
+    <div class="pair"><div><label for="model" data-en="Model">Модель</label><select id="model"></select></div>
+    <div><label for="quality" data-en="Quality">Качество</label><select id="quality"></select></div></div>
+    <button id="generate" disabled>API отключен</button>
+    <p class="hint" id="remaining" hidden></p>
+    <p class="hint" id="apiHelp">В деморежиме запросы не отправляются. Можно подготовить текст и работать со своими файлами.</p>
+  </section>
+</section>
+<section class="studio">
+  <div class="heading"><h2 data-en="Crop">Кадрирование</h2><button id="load" data-en="Open image">Открыть картинку</button></div>
+  <div id="room">
+    <div id="stage">
+      <canvas id="output" data-label="Предпросмотр выбранного кадра|Crop preview" aria-label="Предпросмотр выбранного кадра"></canvas>
+    </div>
+    <div class="stats"><span id="source"></span><span id="extent"></span></div>
+  </div>
+  <div role="group" id="formats" data-label="Формат экспорта|Export format" aria-label="Формат экспорта"></div>
+  <div id="sizePanel" hidden>
+    <div class="size-row">
+      <label><span data-en="Width">Ширина</span> <input id="width" type="number" min="64" max="4096" value="780" step="1"></label>
+      <button id="swap" data-label="Поменять ширину и высоту|Swap width and height" title="Поменять ширину и высоту" aria-label="Поменять ширину и высоту">⇄</button>
+      <label><span data-en="Height">Высота</span> <input id="height" type="number" min="64" max="4096" value="440" step="1"></label>
+    </div>
+    <p id="sizeError" role="alert"></p>
+  </div>
+  <div class="tools">
+    <div class="slider"><label for="offset" id="direction">Сдвиг</label>
+      <input id="offset" type="range" min="0" max="100" value="50" step="1">
+      <output for="offset" id="percent"></output>
+    </div>
+    <button id="download" class="primary" data-en="Save PNG">Скачать PNG</button>
+  </div>
+  <p id="resample" class="hint"></p>
+  <div class="heading lower"><h2 data-en="Session images">Исходники сеанса</h2><button id="original" class="text" data-en="Save full image">Скачать исходник</button></div>
+  <div id="history"></div>
+  <button class="text" id="restore" hidden data-en="Restore prompt for this image">Вернуть задание этого исходника</button>
+  <p class="hint" id="full" hidden data-en="Session full. Save your files and reload the page.">Сеанс заполнен. Скачайте нужные файлы и обновите страницу.</p>
+  <p class="hint" data-en="Reloading clears images. JSON stores the prompt and crop settings only.">Исходники хранятся в этой вкладке до перезагрузки. В JSON сохраняются задание и настройки кадра.</p>
+</section>
+</main>
+<input type="file" id="imageFile" accept="image/png,image/webp,image/jpeg" hidden>
+<input type="file" id="projectFile" accept=".json,application/json" hidden>
+<div role="status" id="status" aria-live="polite"></div>
+<dialog id="help"><form method="dialog"><button class="close" data-label="Закрыть|Close" aria-label="Закрыть">×</button></form>
+  <h2 data-en="Your first PNG">Как получить первый PNG</h2>
+  <ol>
+    <li data-en="Open an image. Pick a format, adjust the crop and save the PNG.">Откройте картинку. Выберите формат, подвиньте кадр и скачайте PNG.</li>
+    <li data-en="For a new illustration, copy your brief into an image generator. A text-only assistant can suggest a subject and lighting.">Нужна новая иллюстрация? Заполните задание и скопируйте его в генератор. Текстовому помощнику можно поручить только описание сюжета и света.</li>
+    <li data-en="Keep the image and JSON separately. Open the image first, then its JSON.">Сохраните картинку и JSON отдельно. Чтобы продолжить, откройте картинку, затем ее JSON.</li>
+  </ol>
+  <h3 data-en="Limits and costs">Лимиты и расходы</h3>
+  <p data-en="Cropping is free. Chat tools have their own limits. Direct API calls use your organization’s API balance.">Кадрирование бесплатно. В чате действуют лимиты выбранного сервиса. Прямой вызов Images API расходует баланс вашей организации.</p>
+  <p data-en="Eligible ChatGPT Pro and Business subscribers must claim credits. Check the amount and expiry. Purchased credits can be used after the grant runs out.">Для подходящих подписок ChatGPT Pro и Business бонус нужно активировать. Проверьте сумму и дату окончания. После бонуса могут списаться купленные кредиты.</p>
+  <p><a href="https://chatgpt.com/settings/billing" target="_blank" rel="noopener noreferrer">Billing</a> · <a href="https://platform.openai.com/settings/organization/billing/credit-grants" target="_blank" rel="noopener noreferrer">Credit grants</a> · <a href="https://developers.openai.com/api/docs/guides/chatgpt-api-credits" target="_blank" rel="noopener noreferrer">OpenAI</a></p>
+  <p data-en="Direct generation needs the local server. The ZIP includes setup and cost examples.">Для прямой генерации нужен локальный сервер. Пошаговая инструкция и примеры расчета есть в архиве.</p>
+</dialog>
+<dialog id="review"><h2 data-en="Generate one image?">Создать один исходник?</h2>
+  <p id="requestInfo"></p><pre id="reviewText"></pre>
+  <p data-en="Only the text and settings go to OpenAI. Local photos stay in your browser.">В OpenAI уйдут текст и параметры. Локальные картинки останутся в браузере.</p>
+  <p data-en="Charges may apply. The app cannot see your balance. Purchased credits may be used.">Возможна оплата. Приложение не видит остаток бонусов. Если их мало, могут списаться купленные кредиты.</p>
+  <div class="heading"><button id="cancel" data-en="Cancel">Отмена</button><button id="send" class="primary" data-en="Send one request">Отправить один запрос</button></div>
+</dialog>
+<noscript>Включите JavaScript в браузере. / Please enable JavaScript in your browser.</noscript>
+</body></html>

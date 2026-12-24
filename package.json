@@ -1,0 +1,36 @@
+{
+  "name": "seo-gravity-image-brief-kit",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Compose a visual brief, generate one image on demand and frame it locally.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "node src/start.mjs",
+    "live": "node src/start.mjs --live",
+    "test": "node --test",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "verify": "npm run build && npm run check && npm test"
+  },
+  "license": "MIT",
+  "homepage": "https://seo-gravity.ru/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SEO-Gravity/image-brief-kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SEO-Gravity/image-brief-kit/issues"
+  },
+  "keywords": [
+    "image-cropping",
+    "prompt-builder",
+    "image-generation",
+    "openai",
+    "offline",
+    "canvas",
+    "png"
+  ]
+}
