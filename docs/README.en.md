@@ -7,12 +7,14 @@ Turn one image into a cover, a square post and a story. Adjust each crop indepen
 **Free download** · [macOS ZIP](https://github.com/SEO-Gravity/image-brief-kit/releases/latest/download/Image-Brief-Kit-macOS.zip) · [Windows ZIP](https://github.com/SEO-Gravity/image-brief-kit/releases/latest/download/Image-Brief-Kit-Windows.zip) · [HTML](https://github.com/SEO-Gravity/image-brief-kit/releases/latest/download/Image-Brief-Kit.html)
 
 <p>
-  <img src="preview.jpg" width="51%" alt="Landscape cover crop">
-  <img src="square.jpg" width="28.69%" alt="Square crop">
-  <img src="story.jpg" width="16.14%" alt="Vertical story crop">
+  <a href="../examples/gallery/escape.jpg"><img src="../examples/gallery/escape.jpg" width="32%" alt="Lighthouse on an Esc key"></a>
+  <a href="../examples/gallery/cassette.jpg"><img src="../examples/gallery/cassette.jpg" width="32%" alt="Waterfall inside a cassette tape"></a>
+  <a href="../examples/gallery/ramen.jpg"><img src="../examples/gallery/ramen.jpg" width="32%" alt="Ramen counter in a vintage monitor"></a>
 </p>
 
-*Three crops of one demo image. The lighthouse is drawn locally in your browser.*
+[Three examples with crop settings](../examples/gallery/) · [Three crops of the demo](../examples/gallery/#demo)
+
+Download the [lighthouse](../examples/gallery/escape.jpg) and its [settings](../examples/gallery/escape.json). Open the image, load the project, then choose **Custom size** for a 1200 × 900 crop. No key or generation required.
 
 ## Export your first PNG
 

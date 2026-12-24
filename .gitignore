@@ -20,6 +20,9 @@ downloads/
 !docs/preview.jpg
 !docs/story.jpg
 !docs/square.jpg
+!examples/gallery/escape.jpg
+!examples/gallery/cassette.jpg
+!examples/gallery/ramen.jpg
 *.p12
 *.pfx
 *.keystore

@@ -7,12 +7,14 @@
 **Скачать бесплатно** · [macOS ZIP](https://github.com/SEO-Gravity/image-brief-kit/releases/latest/download/Image-Brief-Kit-macOS.zip) · [Windows ZIP](https://github.com/SEO-Gravity/image-brief-kit/releases/latest/download/Image-Brief-Kit-Windows.zip) · [HTML](https://github.com/SEO-Gravity/image-brief-kit/releases/latest/download/Image-Brief-Kit.html)
 
 <p>
-  <img src="docs/preview.jpg" width="51%" alt="Обложка 16:9 с маяком">
-  <img src="docs/square.jpg" width="28.69%" alt="Квадрат 1:1 из того же исходника">
-  <img src="docs/story.jpg" width="16.14%" alt="Вертикальный кадр 9:16">
+  <a href="examples/gallery/escape.jpg"><img src="examples/gallery/escape.jpg" width="32%" alt="Маяк на клавише Esc"></a>
+  <a href="examples/gallery/cassette.jpg"><img src="examples/gallery/cassette.jpg" width="32%" alt="Водопад внутри аудиокассеты"></a>
+  <a href="examples/gallery/ramen.jpg"><img src="examples/gallery/ramen.jpg" width="32%" alt="Лапшичная внутри старого монитора"></a>
 </p>
 
-*Три кадра одного деморисунка. Маяк рисуется в браузере без обращения к модели.*
+[Три готовых примера с настройками кадра](examples/gallery/) · [Три формата одного рисунка](examples/gallery/#demo)
+
+Скачайте [маяк](examples/gallery/escape.jpg) и [его настройки](examples/gallery/escape.json). Откройте картинку, затем проект и выберите **Свой размер**. Получится кадр 1200 × 900. Ключ и генерация не нужны.
 
 ## Первый PNG
 

@@ -58,6 +58,9 @@ def main():
         if name not in {HTML, 'LICENSE', '.gitignore', '.gitattributes', 'package.json'}:
             if path.suffix not in {'.md', '.mjs', '.py', '.css', '.html'} and name not in {
                 'examples/night.json', 'docs/preview.jpg', 'docs/square.jpg', 'docs/story.jpg',
+                'examples/gallery/escape.jpg', 'examples/gallery/escape.json',
+                'examples/gallery/cassette.jpg', 'examples/gallery/cassette.json',
+                'examples/gallery/ramen.jpg', 'examples/gallery/ramen.json',
                 'docs/github-actions.yml'
             }:
                 raise SystemExit('Review unexpected file: ' + name)
